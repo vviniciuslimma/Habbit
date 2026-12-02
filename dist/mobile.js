@@ -2,7 +2,7 @@
 (()=>{
  const phone=window.matchMedia('(max-width:850px)');let toggle,bottom,backdrop;
  const items=[['inicio','⌂','Hoje'],['habitos','▦','Hábitos'],['agenda','▢','Agenda'],['tarefas','☑','Tarefas']];
- function menu(open){document.body.classList.toggle('mobile-menu-open',open);toggle?.setAttribute('aria-expanded',String(open));if(toggle){toggle.textContent=open?'✕':'☰';toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')}if(backdrop)backdrop.hidden=!open;}
+ function menu(open){document.body.classList.toggle('mobile-menu-open',open);toggle?.setAttribute('aria-expanded',String(open));if(toggle){toggle.innerHTML=open?'✕':window.habbitIcon('menu');toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')}if(backdrop)backdrop.hidden=!open;}
  function update(){
   if(!bottom)return;
   const layout=document.querySelector('.layout'),timer=layout?.querySelector('.timer'),column=layout?.firstElementChild,right=layout?.querySelector('.rightcol');
@@ -16,8 +16,8 @@
  }
  window.habbitUpdateLayout=update;
  document.addEventListener('DOMContentLoaded',()=>{
-  const aside=document.querySelector('aside');toggle=document.createElement('button');toggle.className='mobile-menu-toggle';toggle.type='button';toggle.textContent='☰';toggle.setAttribute('aria-label','Abrir menu');toggle.setAttribute('aria-controls','nav');toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>menu(!document.body.classList.contains('mobile-menu-open'));aside.insertBefore(toggle,document.querySelector('#nav'));
-  bottom=document.createElement('nav');bottom.className='mobile-tabs';bottom.setAttribute('aria-label','Navegação principal');bottom.innerHTML=items.map(([id,icon,label])=>`<a href="#${id}"><span aria-hidden="true">${icon}</span><span>${label}</span></a>`).join('')+'<button type="button" aria-label="Mais opções"><span aria-hidden="true">☰</span><span>Mais</span></button>';bottom.querySelector('button').onclick=()=>menu(!document.body.classList.contains('mobile-menu-open'));document.body.append(bottom);
+  const aside=document.querySelector('aside');toggle=document.createElement('button');toggle.className='mobile-menu-toggle';toggle.type='button';toggle.innerHTML=window.habbitIcon('menu');toggle.setAttribute('aria-label','Abrir menu');toggle.setAttribute('aria-controls','nav');toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>menu(!document.body.classList.contains('mobile-menu-open'));aside.insertBefore(toggle,document.querySelector('#nav'));
+  bottom=document.createElement('nav');bottom.className='mobile-tabs';bottom.setAttribute('aria-label','Navegação principal');bottom.innerHTML=items.map(([id,icon,label])=>`<a href="#${id}"><span aria-hidden="true">${window.habbitIcon(id)}</span><span>${label}</span></a>`).join('')+`<button type="button" aria-label="Mais opções"><span aria-hidden="true">${window.habbitIcon('menu')}</span><span>Mais</span></button>`;bottom.querySelector('button').onclick=()=>menu(!document.body.classList.contains('mobile-menu-open'));document.body.append(bottom);
   backdrop=document.createElement('button');backdrop.className='mobile-backdrop';backdrop.hidden=true;backdrop.setAttribute('aria-label','Fechar menu');backdrop.onclick=()=>menu(false);document.body.append(backdrop);
   aside.addEventListener('click',e=>{if(e.target.closest('a, .sidebottom button, .import'))menu(false)});
   function placeTheme(){const theme=document.querySelector('.theme-toggle');if(theme){if(phone.matches)aside.insertBefore(theme,toggle);else document.querySelector('header').insertBefore(theme,document.querySelector('#date'))}if(!phone.matches)menu(false);update()}
