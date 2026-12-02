@@ -20,3 +20,23 @@ vm.runInContext(`
 `,context);
 assert(storage.has('habbit-v2:account-a'));assert(!storage.has('habbit-v2:account-b'));assert(!storage.has('habbit-v1'));
 console.log('PASS: personal habits, fixed/flexible schedules, daily minimum, validation, preserved history, account-scoped saving.');
+
+vm.runInContext(`
+ const selected=new Date(2026,11,1);
+ db.sessions=[{habit:'2',date:'2026-12-02',seconds:3600},{habit:'0',date:'2026-12-01',seconds:1800},{habit:'1',date:'2026-12-01',seconds:900},{habit:'2',date:'2026-11-30',seconds:600}];
+ const totals=monthTotals(selected);
+ if(totals.total!==6300||totals.sessions!==3||totals.groups.Treinos!==2700)throw Error('Monthly grouping or boundary failed');
+ if(monthTotals(new Date(2026,10,1)).total!==600)throw Error('Previous month totals failed');
+ const exercise=workoutParts('Supino | 3 séries | 10 / 8 / 8 | 20 kg');
+ if(exercise.name!=='Supino'||setTotal(exercise.sets)!==3||exercise.reps!=='10 / 8 / 8')throw Error('Legacy exercise parsing failed');
+ if(setTotal('999')!==20||setTotal('')!==1)throw Error('Set limit failed');
+ const copied=weekSource(today());copied[0].days.push(99);
+ if(plan(today())[0].days.includes(99))throw Error('Week source mutated saved plan');
+ db.workoutDrafts={sample:{completed:{},started:Date.now()}};
+ const oldSelector=document.querySelector;document.querySelector=s=>s==='#training-cards'?{dataset:{workout:'sample'}}:oldSelector(s);
+ const setButton={setAttribute(){},textContent:''};markSet(0,1,setButton);
+ if(!db.workoutDrafts.sample.completed['0|1']||!setButton.textContent.includes('✓'))throw Error('Set completion not saved');
+ markSet(0,1,setButton);if(db.workoutDrafts.sample.completed['0|1'])throw Error('Set reopening failed');
+ document.querySelector=oldSelector;
+`,context);
+console.log('PASS: monthly boundaries, combined training totals, exercise compatibility, week copy isolation, persistent set toggles.');
