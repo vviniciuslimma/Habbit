@@ -46,3 +46,10 @@ body.auth-locked>aside,body.auth-locked>main,body.auth-locked>dialog{display:non
 .legend i{border-radius:50%}
 @container(min-width:760px){.habitgrid{border-spacing:0 4px}.habitgrid .cell{width:16px;height:16px;min-width:16px;min-height:16px;max-width:16px}.habitgrid th{font-size:12px}.habitgrid th:first-child{width:120px;min-width:120px;max-width:120px;font-size:13px}.habitgrid td,.habitgrid tbody th{height:30px}}
 @media(max-width:850px){.habitgrid{width:100%;min-width:560px;border-spacing:0 5px;table-layout:fixed}.habitgrid th{min-width:0;font-size:11px}.habitgrid th:first-child{width:104px;min-width:104px;max-width:104px;font-size:12px;padding-right:10px}.habitgrid .cell{width:12px;height:12px;min-width:12px;min-height:12px;max-width:12px;border-radius:50%;padding:0}.habitgrid td,.habitgrid tbody th{height:30px}.scroll-hint{margin-bottom:8px}}
+
+/* Keep every desktop sidebar control reachable on short screens. */
+@media(min-width:851px){
+ aside{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ aside>*{flex-shrink:0}
+ aside .sidebottom{padding-bottom:4px}
+}
