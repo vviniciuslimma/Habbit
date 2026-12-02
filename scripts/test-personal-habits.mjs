@@ -40,3 +40,18 @@ vm.runInContext(`
  document.querySelector=oldSelector;
 `,context);
 console.log('PASS: monthly boundaries, combined training totals, exercise compatibility, week copy isolation, persistent set toggles.');
+
+vm.runInContext(`
+ const archiveId=db.habits[0].id,checksBefore=JSON.stringify(db.checks),plansBefore=JSON.stringify(db.plans);
+ archiveHabit(archiveId);
+ if(currentHabits().some(h=>h.id===archiveId)||activeHabits().some(h=>h.id===archiveId))throw Error('Archived habit remains active');
+ if(JSON.stringify(db.checks)!==checksBefore||JSON.stringify(db.plans)!==plansBefore)throw Error('Archive changed history');
+ archiveHabit(archiveId);if(!activeHabits().some(h=>h.id===archiveId))throw Error('Reactivation failed');
+ const firstId=db.habits[0].id;moveHabit(firstId,1);if(db.habits[1].id!==firstId)throw Error('Reorder failed');
+ db.personalTasks=[{id:'task-test',title:'Review',due:today(),done:false,subtasks:[{title:'One',done:false},{title:'Two',done:false}]}];
+ togglePersonal('task-test',0);if(db.personalTasks[0].done)throw Error('Completed parent too early');
+ togglePersonal('task-test',1);if(!db.personalTasks[0].done)throw Error('Parent completion failed');
+ togglePersonal('task-test');if(db.personalTasks[0].subtasks.some(s=>s.done))throw Error('Reopening failed');
+ const results=searchIndex();if(!results.some(r=>r.type==='Tarefa pessoal'&&r.title==='Review'))throw Error('Personal task missing from search');
+`,context);
+console.log('PASS: archive preserves history, reactivation, reorder, subtasks and search indexing.');
