@@ -55,3 +55,14 @@ vm.runInContext(`
  const results=searchIndex();if(!results.some(r=>r.type==='Tarefa pessoal'&&r.title==='Review'))throw Error('Personal task missing from search');
 `,context);
 console.log('PASS: archive preserves history, reactivation, reorder, subtasks and search indexing.');
+
+vm.runInContext(`
+ habitPeriod='week';habitWeek='2026-12-28';const dates=periodDates().map(iso);if(dates.length!==7||dates[0]!=='2026-12-28'||dates[6]!=='2027-01-03')throw Error('Week boundary failed');
+ if(!grid().includes('weekly-grid'))throw Error('Weekly markup failed');habitPeriod='month';
+ const testId=db.habits.find(h=>!h.minutes).id,key=today()+'|'+testId;db.checks[key]=false;
+ toggle(testId);if(db.checks[key]!==true)throw Error('Toggle failed');undoLastAction();if(db.checks[key]!==false)throw Error('Undo failed');
+ archiveHabit(testId);undoLastAction();if(db.habits.find(h=>h.id===testId).archivedOn)throw Error('Archive undo failed');
+ toggle(testId);db.checks[key]=false;undoLastAction();if(db.checks[key]!==false)throw Error('Undo overwrote newer change');
+ db.habits[0].color='#123abc';if(habitColor(db.habits[0].id)!=='#123abc')throw Error('Color failed');
+ month=new Date(2026,11,1);db.events=[{id:'event',title:'Test',date:'2026-12-10',time:'10:00'}];if(!agendaList().includes('Test'))throw Error('Agenda list failed');
+`,context);console.log('PASS: week crossing years, undo and conflict protection, custom colors, agenda list.');
