@@ -66,3 +66,16 @@ vm.runInContext(`
  db.habits[0].color='#123abc';if(habitColor(db.habits[0].id)!=='#123abc')throw Error('Color failed');
  month=new Date(2026,11,1);db.events=[{id:'event',title:'Test',date:'2026-12-10',time:'10:00'}];if(!agendaList().includes('Test'))throw Error('Agenda list failed');
 `,context);console.log('PASS: week crossing years, undo and conflict protection, custom colors, agenda list.');
+
+vm.runInContext(`
+ timer={habit:'2',elapsed:73,start:null};const c=countdownState();c.duration=6;c.elapsed=2;c.start=Date.now()-2000;
+ if(Math.abs(countdownElapsed()-4)>.1||countdownClock()!=='00:00:02')throw Error('Countdown calculation failed');
+ c.start=Date.now()-20000;checkCountdown();if(!c.finished||c.start!==null||c.elapsed!==6||countdownClock()!=='00:00:00')throw Error('Countdown end failed');
+ if(timer.elapsed!==73)throw Error('Countdown modified stopwatch');
+ checkCountdown();if(c.elapsed!==6)throw Error('Repeated expiration changed timer');
+ c.finished=false;c.elapsed=2;c.start=null;const paused=countdownElapsed();if(paused!==2)throw Error('Pause failed');
+ save();
+ if(!timeDock().includes('Cronômetro')||!timeDock().includes('Temporizador'))throw Error('Independent dock controls missing');
+`,context);console.log('PASS: countdown math, expiration, pause, local persistence and independent stopwatch.');
+
+assert.equal(JSON.parse(storage.get('habbit-v2:account-a')).timer.countdown.elapsed,2);
