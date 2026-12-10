@@ -79,3 +79,12 @@ vm.runInContext(`
 `,context);console.log('PASS: countdown math, expiration, pause, local persistence and independent stopwatch.');
 
 assert.equal(JSON.parse(storage.get('habbit-v2:account-a')).timer.countdown.elapsed,2);
+
+vm.runInContext(`
+ habitFilter={group:'study',ids:null};if(filteredHabits().some(h=>habitGroup(h)!=='study'))throw Error('Category filter failed');
+ habitFilter={group:'all',ids:[db.habits[0].id]};if(filteredHabits().length!==1)throw Error('Selection filter failed');habitFilter={group:'all',ids:null};
+ const reviewStart=wid(),reviewDate=parse(reviewStart);db.created=reviewStart;db.sessions=[{habit:'2',date:reviewStart,seconds:3600}];const review=weekReviewData(reviewStart);if(review.total!==3600||!review.rows.length)throw Error('Weekly summary failed');
+ const earlier=parse(reviewStart);earlier.setDate(earlier.getDate()-1);if(weekReviewData(startWeek(earlier)).total!==0)throw Error('Weekly boundary leaked');
+ db.events=[{id:'timed',title:'Timed',date:today(),time:'15:00'},{id:'early',title:'Early',date:today(),time:'09:00'}];const timeline=dayTimelineItems();if(timeline.findIndex(x=>x.title==='Early')>timeline.findIndex(x=>x.title==='Timed'))throw Error('Timeline order failed');
+ const sessionCount=db.sessions.length;timer.rest={duration:60,remaining:30,start:Date.now()-10000};if(Math.abs(restRemaining()-20)>1)throw Error('Rest countdown failed');timer.rest.start=null;if(restRemaining()!==30)throw Error('Rest pause failed');if(db.sessions.length!==sessionCount)throw Error('Rest logged as focus time');
+`,context);console.log('PASS: habit filters, weekly boundaries, timeline ordering, rest isolation.');
