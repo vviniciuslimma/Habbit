@@ -181,3 +181,11 @@ html[data-theme="dark"]{--purple:#6fc0cc;--accent-soft:#1f3539}
 html[data-theme="dark"] .primary,html[data-theme="dark"] .quick-add{background:#6fc0cc;border-color:#6fc0cc;color:#0d2a2f}
 html[data-theme="dark"] .primary:hover,html[data-theme="dark"] .quick-add:hover{background:#8dd3dd}
 aside .quick-add{box-shadow:0 4px 14px #1d6a7733}
+/* Menu grouped by purpose. */
+nav{gap:18px}
+.nav-group{display:grid;gap:4px}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);padding:0 16px 4px;opacity:.85}
+nav .nav-group a{padding-top:10px;padding-bottom:10px}
+body.mobile-menu-open aside #nav{gap:14px}
+body.mobile-menu-open aside .nav-label{padding-left:15px}
+@media(max-width:1150px) and (min-width:851px){.nav-label{padding-left:8px}}
