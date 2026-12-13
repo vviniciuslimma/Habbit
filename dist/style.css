@@ -85,3 +85,91 @@ html[data-theme="dark"] .dashboard-summary>div{background:#20242d}html[data-them
 /* Everyday overview, adjustable density and training rest. */
 .home-timeline,.home-review{grid-column:1/-1}.timeline-item{display:flex;align-items:center;gap:18px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:16px 0}.timeline-item>span:nth-child(2){flex:1;min-width:0}.timeline-time{width:86px;flex-shrink:0;font-size:12px;color:var(--purple);font-variant-numeric:tabular-nums}.timeline-item small{display:block;font-size:12px;color:var(--muted);margin-top:5px}.timeline-next{border-left:3px solid var(--purple);padding-left:12px;border-radius:8px}.timeline-done{opacity:.6}.timeline-done b{text-decoration:line-through}.habit-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:15px}.habit-filters label,.density-control label{font-size:12px;color:var(--muted)}.habit-filters select{font-size:12px;padding:8px;margin-top:5px}.filter-checks{display:grid;gap:15px;padding:12px 0}.filter-checks label{display:flex;align-items:center;gap:10px;font-size:14px}.filter-checks input{width:18px;height:18px;margin:0;accent-color:var(--purple)}.density-button{font-size:12px;padding:8px 10px}.habit-time-progress{height:5px;border-radius:8px;background:var(--line);margin-top:10px;max-width:260px;overflow:hidden}.habit-time-progress i{display:block;height:100%;border-radius:inherit}.continue-habit{background:transparent!important;border:0;padding:5px 0;min-height:28px;font-size:11px;color:var(--purple);text-align:left}.weekly-review-rows{margin:20px 0}.weekly-review-rows>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.weekly-review-rows span{font-size:12px;color:var(--muted);text-align:right}.rest-options{padding:12px;background:var(--bg);border-radius:12px;margin:12px 0}.rest-options .controls{justify-content:flex-start}.rest-widget{position:fixed;right:20px;bottom:20px;z-index:45;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--purple);border-radius:14px;padding:12px 16px;box-shadow:0 5px 25px #0002}.rest-widget small{display:block;font-size:11px;color:var(--muted)}.rest-widget strong{font:700 25px Manrope,sans-serif;font-variant-numeric:tabular-nums}.rest-widget button{font-size:12px;min-height:38px}dialog .rest-widget{position:sticky;bottom:0;right:auto;margin:12px 0;box-shadow:0 -4px 18px #0001}.auth-locked .rest-widget{display:none!important}.density-compact .today-habit{padding-top:9px;padding-bottom:9px}.density-compact .card{padding:17px;margin-bottom:16px}.density-compact .cardhead{margin-bottom:15px}.density-compact .timeline-item{padding-top:10px;padding-bottom:10px}.density-compact .manage-habit{padding:11px 0}.density-compact .custom-home{gap:16px}.density-compact .weekly-review-rows>div{padding:8px 0}.density-compact .habitgrid td,.density-compact .habitgrid tbody th{height:25px}
 @media(max-width:850px){.home-timeline,.home-review{grid-column:auto}.timeline-item{gap:9px;flex-wrap:wrap}.timeline-time{width:65px;font-size:10px}.timeline-item b{font-size:13px}.timeline-item small{font-size:11px}.timeline-item .tag{font-size:10px}.weekly-review-rows>div{flex-direction:column;gap:5px}.weekly-review-rows span{text-align:left}.density-button{font-size:10px;padding:6px}.habit-filters{gap:7px}.habit-filters label{width:100%}.rest-widget{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));padding:10px 12px}.rest-widget>div{flex:1}.has-active-timer .rest-widget{bottom:calc(177px + env(safe-area-inset-bottom))}.has-two-timers .rest-widget{bottom:calc(260px + env(safe-area-inset-bottom))}dialog .rest-widget{bottom:0;left:auto;right:auto}.has-rest .quick-add{display:none}.density-compact .card{padding:14px}.density-compact .today-habit .habitbody b{font-size:14px}.density-compact .today-habit .habit-actions button{min-height:36px}.habit-time-progress{max-width:none}}
+/* Visual refresh: focused home, tidy header, readable habits, colored finances, inviting empty states. */
+:root{--ok:#3f9a63;--ok-soft:#e3f4e9;--warn:#c9892f;--warn-soft:#fff1dd;--bad:#c4554d;--bad-soft:#fbe7e5}
+html[data-theme="dark"]{--ok:#8fd3a8;--ok-soft:#24392d;--warn:#e7b877;--warn-soft:#41372a;--bad:#f0a29b;--bad-soft:#47302f}
+/* Header: page path on the left, status and tools grouped on the right. */
+@media(min-width:851px){
+ header{gap:12px;justify-content:flex-start}
+ header #breadcrumb{order:0;margin-right:auto;font-size:13px}
+ header .syncstatus{order:1;margin:0}
+ header #date,header .date,.theme-toggle+#date{order:2;margin:0 4px 0 6px}
+ header .global-search-button{order:3}
+ header .theme-toggle{order:4;margin:0}
+ header .logout-button{order:5}
+}
+.syncstatus{gap:7px;padding:5px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-weight:500;cursor:default}
+.syncstatus>span{white-space:nowrap}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--ok)}
+.syncstatus[data-state="busy"] .sync-dot{background:var(--warn);animation:syncpulse 1.2s ease-in-out infinite}
+.syncstatus[data-state="retry"]{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.syncstatus[data-state="retry"] .sync-dot{background:var(--bad)}
+.syncstatus[data-state="conflict"]{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.syncstatus[data-state="conflict"] .sync-dot{background:var(--warn)}
+.syncstatus .tiny{min-height:26px;padding:3px 9px;border-radius:14px;font-size:12px}
+@keyframes syncpulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.syncstatus[data-state="busy"] .sync-dot{animation:none}}
+html[data-theme="dark"] .syncstatus{color:var(--muted)}
+html[data-theme="dark"] .syncstatus[data-state="retry"]{color:var(--bad)}
+.sidebottom .density-button{display:block;margin:0 0 12px;font-size:13px}
+@media(min-width:851px){aside{overflow-y:auto}.sidebottom{min-height:0}}
+@media(min-width:851px) and (max-height:960px){.sidebottom .quote{display:none}}
+/* Quick add: a labeled button atop the sidebar on desktop, a floating button on phones. */
+@media(min-width:851px){
+ aside .quick-add{position:static;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:0 0 18px;border-radius:11px;font-size:20px;box-shadow:0 4px 14px #7160ce33}
+ aside .quick-add b{font-size:15px;font-weight:600}
+}
+@media(max-width:850px){.quick-add b{display:none}}
+/* Home: today's habits with the focus timer beside them; everything else full width. */
+@media(min-width:1100px){
+ .custom-home{grid-template-columns:minmax(0,1fr) 340px;grid-auto-flow:row dense}
+ .custom-home>.home-block{grid-column:1/-1}
+ .custom-home>.home-habits{grid-column:1}
+ .custom-home>.home-timer{grid-column:2;position:sticky;top:20px}
+ .custom-home:not(:has(.home-timer))>.home-habits,.custom-home:not(:has(.home-habits))>.home-timer{grid-column:1/-1;position:static}
+}
+.home-timer .timer .controls+.tiny,.home-timer .timer .tiny+.tiny{margin-top:12px}
+.month-collapsed .cardhead{margin-bottom:0}
+.month-collapsed .sub{margin:4px 0 0}
+.month-toggle{white-space:nowrap}
+/* Weekly review absorbs the old "Nesta semana" bars. */
+.weekly-review-rows>div{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 150px;align-items:center;gap:16px}
+.weekly-review-rows>div>span{grid-column:3}
+.review-bar{grid-column:2;grid-row:1;display:block;height:8px;border-radius:6px;background:#efedf6;overflow:hidden}
+@media(max-width:850px){.weekly-review-rows>div{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.weekly-review-rows>div>span{grid-column:2}.review-bar{grid-column:1/-1;grid-row:2}}
+.review-bar>i{display:block;height:100%;border-radius:6px;background:var(--purple)}
+.goal-met .review-bar>i{background:var(--ok)}
+.goal-met span{color:var(--ok)}
+html[data-theme="dark"] .review-bar{background:#343443}
+/* Today's habits: a single round check that fills green. */
+.today-habit .check,.today-habit .check.done{width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #d9dbe3;font-size:18px;color:transparent;background:transparent;transition:background .15s,border-color .15s,color .15s}
+.today-habit .check:hover{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.today-habit .check.done{background:var(--ok);border-color:var(--ok);color:white}
+html[data-theme="dark"] .today-habit .check{border-color:#4a5161;background:transparent;color:transparent}
+html[data-theme="dark"] .today-habit .check:hover{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+html[data-theme="dark"] .today-habit .check.done{background:var(--ok);border-color:var(--ok);color:#16251b}
+.today-habit.is-complete .habit-title b{color:var(--muted);text-decoration:line-through;text-decoration-color:#c7cad3}
+.today-habit .habit-start{width:40px;height:40px}
+@media(max-width:850px){.today-habit .check,.today-habit .check.done{width:42px;min-width:42px;height:42px}}
+/* Finances: money in is green, money out is red, forecast stands out. */
+.stat-in strong,.money-in{color:var(--ok)}
+.stat-out strong,.money-out{color:var(--bad)}
+.stat.is-negative strong{color:var(--bad)}
+.stat-forecast{background:#f4f1fe;border-color:#e3dcfb}
+.stat-forecast strong{color:var(--purple)}
+.stat-forecast.is-negative{background:var(--bad-soft);border-color:transparent}
+html[data-theme="dark"] .stat-forecast{background:#2c2840;border-color:#3d3656}
+/* Empty states: icon, short message and the next step. */
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 16px}
+.empty p{margin:0;color:var(--muted)}
+.empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#f2effb;font-size:24px}
+html[data-theme="dark"] .empty-icon{background:#2e2a3d}
+.empty button{margin-top:4px}
+/* Weekly board on phones: larger cells that fit without sideways scrolling. */
+@media(max-width:850px){
+ .habitgrid.weekly-grid{min-width:0;width:100%}
+ .habitgrid.weekly-grid .cell{width:26px;height:26px;min-width:26px;min-height:26px;max-width:26px}
+ .habitgrid.weekly-grid td,.habitgrid.weekly-grid tbody th{height:38px}
+}
+@media(max-width:850px){header .syncstatus{justify-content:flex-start;width:max-content;max-width:100%}header .syncstatus .tiny{min-height:30px;margin-left:4px}}
+.cardhead .controls .month-toggle,.cardhead .month-toggle{width:auto;min-width:0;height:auto;min-height:34px;padding:6px 12px;font-size:13px;border-radius:9px}

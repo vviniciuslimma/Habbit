@@ -7,7 +7,8 @@
   if(!bottom)return;
   const layout=document.querySelector('.layout'),timer=layout?.querySelector('.timer'),column=layout?.firstElementChild,right=layout?.querySelector('.rightcol');
   if(timer&&column&&right){if(phone.matches){column.insertBefore(timer,column.children[1]||null)}else{right.insertBefore(timer,right.children[1]||null)}}
-  if(!document.querySelector('.quick-add')){const add=document.createElement('button');add.className='quick-add';add.type='button';add.setAttribute('aria-label','Adicionar registro');add.textContent='＋';add.onclick=quickAdd;document.body.append(add);}
+  if(!document.querySelector('.quick-add')){const add=document.createElement('button');add.className='quick-add';add.type='button';add.setAttribute('aria-label','Adicionar registro');add.innerHTML='<span aria-hidden="true">＋</span><b>Adicionar</b>';add.onclick=quickAdd;document.body.append(add);}
+  const add=document.querySelector('.quick-add'),nav=document.querySelector('aside nav');if(add&&nav){if(phone.matches){if(add.parentElement!==document.body)document.body.append(add)}else if(add.nextElementSibling!==nav)nav.before(add)}
   const current=location.hash.slice(1)||'inicio';
   bottom.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+current;a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   bottom.querySelector('button').classList.toggle('active',!items.some(i=>i[0]===current));
@@ -22,7 +23,7 @@
   backdrop=document.createElement('button');backdrop.className='mobile-backdrop';backdrop.hidden=true;backdrop.setAttribute('aria-label','Fechar menu');backdrop.onclick=()=>menu(false);document.body.append(backdrop);
   aside.addEventListener('click',e=>{if(e.target.closest('a, .sidebottom button, .import'))menu(false)});
   function placeTheme(){const theme=document.querySelector('.theme-toggle');if(theme){if(phone.matches)aside.insertBefore(theme,toggle);else document.querySelector('header').insertBefore(theme,document.querySelector('#date'))}if(!phone.matches)menu(false);update()}
-  placeTheme();phone.addEventListener('change',placeTheme);update();
+  placeTheme();phone.addEventListener('change',placeTheme);phone.addEventListener('change',update);update();
  });
  window.addEventListener('hashchange',()=>{menu(false);update()});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 })();
