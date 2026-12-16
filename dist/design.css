@@ -129,3 +129,4 @@ html[data-theme] .time-mode-switch{width:100%;margin-inline:0}.time-mode-switch 
 @media(max-width:850px){body.mobile-menu-open aside,html[data-theme="dark"] body.mobile-menu-open aside{height:auto;max-height:calc(100dvh - 82px);overflow-y:auto}html[data-theme="dark"] .mobile-menu-toggle{background:transparent}}
 .dock-activity{display:flex;flex-direction:column;min-width:0;gap:3px}.dock-activity>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:851px){.timer-dock,html[data-theme="dark"] .timer-dock{right:36px;left:auto;width:324px}.timer-dock button{padding:8px 10px}.dock-activity strong{font-size:20px}}
+html[data-theme] #authgate{background:var(--bg)!important;background-image:none!important}html[data-theme] .auth-tabs button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}
