@@ -1,18 +1,18 @@
-/* Habbit — graphite, quiet accents and a consistent component system. */
+/* Habbit — purple identity, quiet accents and a consistent component system. */
 :root,html[data-theme="light"]{
- --bg:#f1f2ef;--surface:#fcfcfa;--surface-raised:#fff;--surface-subtle:#e8ebe6;
- --ink:#2a3333;--muted:#65716e;--line:#d9dfd8;--purple:#536f60;--accent-soft:#e3eae0;
+ --bg:#f5f4f8;--surface:#fdfcfe;--surface-raised:#fff;--surface-subtle:#eeecf4;
+ --ink:#2d2938;--muted:#716b80;--line:#e0dce9;--purple:#7858bd;--accent-soft:#eee7fa;
  --ok:#527d60;--ok-soft:#e3ece2;--warn:#a47344;--warn-soft:#f1e8da;--bad:#a85c58;--bad-soft:#f5e5e2;
  --orange:#e3bd8d;--green:#9ebba0;--blue:#728ca2;--rose:#ad8f8a;--lilac:#9992ad;
- --field:#f5f6f2;--sidebar:#e9ece6;--shadow:0 12px 30px #26322d07;--focus:#63816b;
+ --field:#f5f2f9;--sidebar:#eeeaf5;--shadow:0 12px 30px #30263807;--focus:#8562cc;
  --font-ui:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
 }
 html[data-theme="dark"]{
- --bg:#202427;--surface:#292e31;--surface-raised:#303639;--surface-subtle:#252a2d;
- --ink:#e7eae5;--muted:#a4aeaa;--line:#3c4447;--purple:#b3c4a7;--accent-soft:#354137;
+ --bg:#20212a;--surface:#292b36;--surface-raised:#323442;--surface-subtle:#252731;
+ --ink:#ece9f3;--muted:#b0abbe;--line:#40414f;--purple:#b39aeb;--accent-soft:#3a314e;
  --ok:#a9c1a4;--ok-soft:#303d34;--warn:#d4b18a;--warn-soft:#433b31;--bad:#d59f97;--bad-soft:#483633;
  --orange:#d4b18a;--green:#a9c1a4;--blue:#a0b2c3;--rose:#c2a4a0;--lilac:#b6aec9;
- --field:#242a2d;--sidebar:#252a2d;--shadow:0 12px 32px #0c111012;--focus:#c1d0b7;
+ --field:#252731;--sidebar:#242630;--shadow:0 12px 32px #100c1812;--focus:#c5b1f3;
 }
 html{scroll-behavior:smooth;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
 body{font-family:var(--font-ui);font-size:16px;line-height:1.5;background:var(--bg);color:var(--ink);letter-spacing:0;-webkit-font-smoothing:antialiased}
@@ -130,3 +130,4 @@ html[data-theme] .time-mode-switch{width:100%;margin-inline:0}.time-mode-switch 
 .dock-activity{display:flex;flex-direction:column;min-width:0;gap:3px}.dock-activity>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:851px){.timer-dock,html[data-theme="dark"] .timer-dock{right:36px;left:auto;width:324px}.timer-dock button{padding:8px 10px}.dock-activity strong{font-size:20px}}
 html[data-theme] #authgate{background:var(--bg)!important;background-image:none!important}html[data-theme] .auth-tabs button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+
