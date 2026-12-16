@@ -49,6 +49,12 @@
   if(!response.ok){if(name==='habbit_tasks_accept')throw Error('Código inválido, vencido ou já utilizado. Confira com quem enviou.');throw Error('Não foi possível atualizar as tarefas. Tente novamente.');}
   return response.json();
  };
+ window.habbitEeveeRequest=async body=>{
+  const session=await client.auth.getSession();if(!active||session.data.session?.user.id!==activeUser)throw Error('Entre na sua conta para falar com a Eevee.');
+  const response=await fetch('https://lpjkznammgscespgizud.supabase.co/functions/v1/habbit-eevee',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_79q4O123UaTkQJToI5UIfw_KFwJYh1s',Authorization:'Bearer '+session.data.session.access_token},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
+  const data=await response.json();if(!response.ok)throw Error(data.message||'GPT indisponível. Use o modo gratuito ou confira a ativação.');return data;
+ };
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')lock();else if(activeUser&&session?.user.id!==activeUser){lock();location.reload()}});
  client.auth.getSession().then(({data})=>{if(data.session)unlockAccount()}).catch(()=>{message.textContent='Não foi possível verificar sua sessão.'});
 })();
+

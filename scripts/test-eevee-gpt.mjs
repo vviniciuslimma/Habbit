@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {requestBody,validOutput,createHandler} from '../supabase/functions/habbit-eevee/core.mjs';
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());
+assert(validOutput({kind:'movement',text:'',query:'',movement:{type:'in',value:100,title:'Trabalho',category:'Trabalho',date:today}},today));
+assert(!validOutput({kind:'movement',text:'',query:'',movement:{type:'in',value:-1,title:'X',category:'X',date:today}},today));
+assert(!validOutput({kind:'movement',text:'',query:'',movement:{type:'out',value:1,title:'X',category:'X',date:'2026-02-31'}},today));
+const body=requestBody({question:'Olá',history:[],context:{today}});assert.equal(body.store,false);assert.equal(body.max_output_tokens,900);assert.equal(body.model,'gpt-6-luna');assert.throws(()=>requestBody({question:'x'.repeat(40000)}));
+const values={SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'eyJfake',EEVEE_ALLOWED_EMAILS:'owner@example.com',OPENAI_API_KEY:'secret-server-only'};let providerCalls=0,allow=true;
+const fetcher=async url=>{if(url.endsWith('/auth/v1/user'))return Response.json({id:'owner',email:'owner@example.com'});if(url.includes('/rpc/'))return Response.json({allowed:allow,calls:1,reserved_usd:.005});providerCalls++;return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({kind:'reply',text:'Oi! Como foi seu dia?',query:'',movement:null})}]}]})};
+const handler=createHandler({env:n=>values[n],fetcher});const req=(data,headers={})=>new Request('https://example/eevee',{method:'POST',headers:{Authorization:'Bearer user-jwt','content-type':'application/json',...headers},body:JSON.stringify(data)});
+assert.equal((await handler(new Request('https://example/eevee',{method:'POST'}))).status,401);
+assert.equal((await handler(req({action:'status'}))).status,200);assert.equal(providerCalls,0);
+assert.equal((await handler(req({question:'Olá',context:{}}))).status,200);assert.equal(providerCalls,1);
+allow=false;assert.equal((await handler(req({question:'Olá'}))).status,429);assert.equal(providerCalls,1);
+assert.equal((await handler(req({question:'Olá'},{origin:'https://attacker.example'}))).status,403);
+values.OPENAI_API_KEY='';assert.equal((await handler(req({question:'Olá'}))).status,503);assert.equal(providerCalls,1);
+values.OPENAI_API_KEY='secret';values.EEVEE_ALLOWED_EMAILS='other@example.com';assert.equal((await handler(req({question:'Olá'}))).status,503);
+console.log('PASS: GPT request caps, structured response validation, authentication, origin, owner allowlist, budget cutoff and disabled-key behavior.');
