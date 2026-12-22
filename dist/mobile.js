@@ -2,7 +2,7 @@
 (()=>{
  const phone=window.matchMedia('(max-width:850px)');let toggle,bottom,backdrop;
  const items=[['inicio','⌂','Hoje'],['habitos','▦','Hábitos'],['agenda','▢','Agenda'],['tarefas','☑','Tarefas']];
- function menu(open){document.body.classList.toggle('mobile-menu-open',open);toggle?.setAttribute('aria-expanded',String(open));if(toggle){toggle.innerHTML=open?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>':window.habbitIcon('menu');toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')}if(backdrop)backdrop.hidden=!open;}
+ function menu(open){const wasOpen=document.body.classList.contains('mobile-menu-open');document.body.classList.toggle('mobile-menu-open',open);toggle?.setAttribute('aria-expanded',String(open));if(toggle){toggle.innerHTML=open?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>':window.habbitIcon('menu');toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')}if(backdrop)backdrop.hidden=!open;const locked=document.body.classList.contains('auth-locked');const main=document.querySelector('main'),skip=document.querySelector('.skip-link');if(main)main.inert=open||locked;if(bottom)bottom.inert=open||locked;if(skip)skip.inert=open;if(open)(document.querySelector('#nav a[aria-current="page"]')||document.querySelector('#nav a'))?.focus();else if(wasOpen)toggle?.focus();}
  function update(){
   if(!bottom)return;
   const layout=document.querySelector('.layout'),timer=layout?.querySelector('.timer'),column=layout?.firstElementChild,right=layout?.querySelector('.rightcol');
