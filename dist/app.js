@@ -81,7 +81,75 @@ function goalForm(){modalForm('Configurar metas',field('reading','Leitura mínim
 function summary(){let ss=db.sessions.filter(inMonth),groups={};ss.forEach(s=>{let name=['0','1'].includes(s.habit)?'Treinos':habit(s.habit)?.name||({social:'Redes sociais',game:'Videogame'}[s.habit]||'Outros');groups[name]=(groups[name]||0)+s.seconds});let total=ss.reduce((n,s)=>n+s.seconds,0),max=Math.max(1,...Object.values(groups));let days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),planned=0,done=0;for(let d=1;d<=days;d++){let date=iso(new Date(month.getFullYear(),month.getMonth(),d));if(date>today()||date<(db.created||today()))continue;plan(date).forEach(h=>{if(h.days.includes(parse(date).getDay())&&(!db.habits.find(x=>x.id===h.id)?.archivedOn||date<db.habits.find(x=>x.id===h.id).archivedOn)){planned++;if(completed(h.id,date))done++}})}return heading('OLHE O CAMINHO PERCORRIDO','Seu mês em perspectiva','Tempo dedicado, hábitos construídos e pequenos avanços.',`<button onclick="sessionForm()">Registrar tempo</button>`)+`<div class="stats">${[['Tempo registrado',dur(total)],['Sessões',ss.length],['Dias planejados cumpridos',`${done} / ${planned}`],['Atividades',Object.keys(groups).length]].map(([t,v])=>`<div class="card stat"><span class="muted">${t}</span><strong>${v}</strong></div>`).join('')}</div>`+card('Distribuição do tempo',Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([name,s])=>`<div class="barrow"><b>${esc(name)}</b><div class="bar"><i style="width:${s/max*100}%;background:${groupColor(name)}"></i></div><span>${dur(s)} · ${Math.round(s/total*100)}%</span></div>`).join('')||empty('Inicie o cronômetro ou registre uma sessão para ver seu gráfico.'),monthNav())+card('Histórico de tempo',`<div class="gridwrap"><table class="table"><thead><tr><th>Atividade</th><th>Data</th><th>Duração</th><th></th></tr></thead><tbody>${ss.slice().reverse().map(s=>`<tr><td>${esc(habit(s.habit)?.name||({social:'Redes sociais',game:'Videogame'}[s.habit]||'Atividade'))}</td><td>${parse(s.date).toLocaleDateString('pt-BR')}</td><td>${dur(s.seconds)}</td><td><button class="tiny" onclick="deleteSession('${s.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div>`)+card('Desafios semanais encerrados',closedWeeks())}
 function closedWeeks(){let out=[];for(let d=1;d<=31;d++){let end=new Date(month.getFullYear(),month.getMonth(),d);if(end.getMonth()!==month.getMonth())break;if(end.getDay()!==0||iso(end)>=today()||iso(end)<(db.created||today()))continue;let st=startWeek(end),ss=db.sessions.filter(s=>s.date>=st&&s.date<=iso(end)),r=ss.filter(s=>s.habit==='2').reduce((a,s)=>a+s.seconds,0),soc=ss.filter(s=>s.habit==='social').reduce((a,s)=>a+s.seconds,0);out.push(`<div class="habit"><div class="habitbody"><b>${parse(st).toLocaleDateString('pt-BR')} a ${end.toLocaleDateString('pt-BR')}</b><small>Leitura ${dur(r)} · Redes sociais ${dur(soc)}</small></div><span class="tag">${!soc?'Sem comparação':r>=soc*(1+ratioAt(st)/100)?'Meta atingida':'Não atingida'}</span></div>`)}return out.join('')||empty('As semanas encerradas aparecerão aqui.')}
 function deleteSession(id){if(!confirm('Excluir esta sessão? Revise a conclusão do hábito após excluir.'))return;let removed=db.sessions.find(s=>s.id===id);db.sessions=db.sessions.filter(s=>s.id!==id);let h=habit(removed.habit,removed.date);if(h)db.checks[removed.date+'|'+removed.habit]=h.minutes?minutes(h.id,removed.date)>=h.minutes:db.sessions.some(s=>s.habit===h.id&&s.date===removed.date);save();render()}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='habbit-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}async function restore(e){try{let v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.habits)||!Array.isArray(v.sessions)||!v.plans||!Array.isArray(v.money)||!Array.isArray(v.events)||!Array.isArray(v.workouts)||!v.checks||!v.goals)throw Error();if(!confirm('Substituir os dados atuais pelo backup?'))return;db=v;timer=v.timer||{habit:'2',elapsed:0,start:null};save();render();toast('Backup restaurado.')}catch{toast('Arquivo de backup inválido.')}}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='habbit-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+// Check every stored collection, not just the currently visible page. Optional
+// sections were introduced over time, so older exports may omit them.
+function validBackup(v){
+ const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const list=(x,test)=>Array.isArray(x)&&x.every(test);
+ const map=(x,test)=>record(x)&&Object.values(x).every(test);
+ const optional=(x,test)=>x==null||test(x);
+ const string=x=>typeof x==='string',number=x=>Number.isFinite(x);
+ const nonnegative=x=>number(x)&&x>=0,bool=x=>typeof x==='boolean';
+ const id=x=>string(x)&&/^[a-zA-Z0-9_-]+$/.test(x);
+ const date=x=>string(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&iso(parse(x))===x;
+ const maybeDate=x=>x===''||date(x);
+ const dateMap=(x,test)=>map(x,test)&&Object.keys(x).every(date);
+ const habit=h=>record(h)&&id(h.id)&&string(h.name)&&list(h.days,d=>Number.isInteger(d)&&d>=0&&d<=6)&&number(h.target)&&optional(h.minutes,nonnegative)&&optional(h.startsOn,maybeDate)&&optional(h.archivedOn,maybeDate);
+ const exercise=x=>string(x)||record(x);
+ const timed=x=>record(x)&&id(x.habit)&&nonnegative(x.elapsed)&&optional(x.start,nonnegative);
+ const timerValid=x=>timed(x)&&optional(x.countdown,c=>timed(c)&&number(c.duration)&&c.duration>0&&optional(c.finished,bool))&&optional(x.rest,r=>record(r)&&nonnegative(r.duration)&&nonnegative(r.remaining)&&optional(r.start,nonnegative)&&optional(r.finished,bool));
+ return record(v)&&
+  list(v.habits,habit)&&dateMap(v.plans,x=>list(x,habit))&&map(v.checks,bool)&&
+  list(v.sessions,s=>record(s)&&optional(s.id,id)&&id(s.habit)&&date(s.date)&&nonnegative(s.seconds)&&optional(s.exercises,x=>list(x,exercise))&&optional(s.setsCompleted,x=>map(x,bool)))&&
+  list(v.events,e=>record(e)&&id(e.id)&&date(e.date)&&string(e.title)&&optional(e.time,string))&&
+  list(v.money,m=>record(m)&&id(m.id)&&date(m.date)&&string(m.title)&&['in','out'].includes(m.type)&&number(m.value)&&optional(m.paid,bool)&&optional(m.actualDate,maybeDate))&&
+  list(v.workouts,w=>record(w)&&id(w.id)&&string(w.name)&&list(w.exercises,exercise))&&
+  record(v.goals)&&optional(v.goals.reading,nonnegative)&&optional(v.goals.ratio,nonnegative)&&
+  optional(v.created,maybeDate)&&optional(v.initial,number)&&optional(v.timer,timerValid)&&
+  optional(v.challengePlans,x=>dateMap(x,nonnegative))&&
+  optional(v.homeLayout,x=>list(x,i=>record(i)&&id(i.id)&&bool(i.visible)))&&
+  optional(v.personalTasks,x=>list(x,t=>record(t)&&id(t.id)&&string(t.title)&&optional(t.due,maybeDate)&&optional(t.done,bool)&&list(t.subtasks,s=>record(s)&&string(s.title)&&bool(s.done))))&&
+  optional(v.workoutDrafts,x=>map(x,d=>record(d)&&map(d.completed,bool)&&nonnegative(d.started)))&&
+  optional(v.wellbeing,x=>dateMap(x,e=>record(e)&&optional(e.sleepMinutes,n=>nonnegative(n)&&n<=1440)&&optional(e.mood,n=>Number.isInteger(n)&&n>=1&&n<=5)))&&
+  optional(v.dailyCheckins,x=>dateMap(x,e=>record(e)&&optional(e.reviewedAt,string)))&&
+  optional(v.diary,x=>dateMap(x,e=>record(e)&&string(e.body)&&optional(e.title,string)&&optional(e.createdAt,string)&&optional(e.updatedAt,string)));
+}
+async function restore(e){
+ const key=window.habbitStorageKey||'habbit-v1';
+ let v;
+ try{
+  v=JSON.parse(await e.target.files[0].text());
+  if(!validBackup(v))throw Error();
+ }catch{toast('Arquivo de backup inválido.');return}
+ if(key!==(window.habbitStorageKey||'habbit-v1')){toast('A conta mudou. Importe o backup novamente.');return}
+ if(!confirm('Substituir os dados atuais pelo backup?'))return;
+ const previousDb=db,previousTimer=timer;
+ // Both editors already capture real edits on input. Do not capture a stale
+ // form from the other version (or create a draft) during a staged render.
+ const renderRestore=()=>{
+  const oldDiarySkip=diarySkipCapture,oldCheckinSkip=skipCheckinCapture;
+  diarySkipCapture=skipCheckinCapture=true;
+  try{render()}finally{diarySkipCapture=oldDiarySkip;skipCheckinCapture=oldCheckinSkip}
+ };
+ db=v;timer=v.timer||{habit:'2',elapsed:0,start:null};
+ try{
+  renderRestore();
+  db.timer=timer;
+  // Write only after rendering succeeds; unlike save(), errors must propagate.
+  localStorage.setItem(key,JSON.stringify(db));
+ }catch{
+  db=previousDb;timer=previousTimer;
+  try{renderRestore()}catch{}
+  toast('Não foi possível restaurar o backup. Seus dados anteriores foram mantidos.');return;
+ }
+ pendingUndo=null;
+ // A sync error cannot undo a successful local write or label it invalid.
+ try{window.habbitOnSave?.()}catch{
+  toast('Backup restaurado neste aparelho. Não foi possível iniciar a sincronização.');return;
+ }
+ toast('Backup restaurado.');
+}
 function quickAdd(){modalForm('O que você quer adicionar?',`<div class="quick-actions">${[['Revisar meu dia',"modal.close();openCheckin()"],['Registrar tempo','sessionForm()'],['Tarefa pessoal','personalTaskForm()'],['Enviar tarefa','modal.close();habbitTaskForm()'],['Compromisso','eventForm()'],['Entrada ou saída','moneyForm()'],['Novo hábito','newHabit()']].map(([label,action])=>`<button type="button" onclick="${action}">${label}<span>＋</span></button>`).join('')}</div>`,()=>false);document.querySelector('#form > button[type="submit"]').hidden=true;}
 function weekSource(date){return plan(date).map(h=>({...h,days:[...h.days]}))}
 function weekEditor(hs){return hs.map(h=>`<section class="week-plan" data-habit="${h.id}"><h3>${esc(h.name)}</h3><div class="week-settings">${field('target'+h.id,'Meta de dias','number',h.target,'min="1" max="7" required')}${field('min'+h.id,'Mínimo diário (min)','number',h.minutes,'min="0" max="1440" required')}</div><div class="week-days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="day${h.id}_${d}" ${h.days.includes(d)?'checked':''}><span>${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d]}</span></label>`).join('')}</div><p class="sub">Sem dias selecionados: escolha livre durante a semana.</p></section>`).join('')}
