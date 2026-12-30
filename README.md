@@ -1,6 +1,18 @@
 # Habbit
 Aplicativo pessoal em português para hábitos, agenda, treinos, finanças, cronômetro e desafios.
 
+## Metas 2027
+
+Na versão com login próprio do GitHub Pages, `Metas 2027` reúne objetivos por quantidade/valor ou por etapas. `Minhas metas` é privada; `Nossas metas` conecta duas contas por convite de uso único válido por sete dias. O vínculo de tarefas não concede acesso às metas. Cada participante pode criar, editar, concluir e reabrir metas compartilhadas, com autor, horário e mudanças registrados pelo servidor.
+
+As metas anuais ficam nas tabelas `habbit.annual_goals` e `habbit.goal_history`, separadas do documento pessoal. A RPC autenticada `public.habbit_goals` valida cada acesso. Revisões impedem sobrescrever uma edição concorrente; uma identificação estável por formulário evita duplicar metas quando a resposta de criação se perde. As abas consultam atualizações a cada 15 segundos enquanto abertas e ao retornar à janela. É necessário estar conectado para salvar; uma falha mantém o formulário para revisão/tentativa.
+
+Antes de publicar esta versão, aplicar `supabase/migrations/20261230120000_habbit_annual_goals.sql` no projeto Treinago e gerar `docs/` com `node scripts/build-pages.mjs`. Os desafios anteriores permanecem em `Hábitos e desafios de leitura`, sem conversão ou exclusão. A hospedagem Worker anterior oferece um link para o login do GitHub Pages para acessar o recurso de contas compartilhadas.
+
+O backup JSON existente continua cobrindo o documento pessoal (hábitos, diário, finanças e demais registros anteriores); não inclui as novas tabelas de metas ou seu histórico. Essa fronteira deve ser considerada em futuras melhorias de exportação.
+
+Validação: executar a migração e `scripts/test-annual-goals.sql` juntos dentro de `BEGIN`/`ROLLBACK`, em ambiente autorizado; o teste cria apenas contas temporárias e não deve ser executado sem rollback. Para a interface, instalar Playwright no ambiente de desenvolvimento e executar `node scripts/test-annual-goals-ui.cjs`. `CHROMIUM_PATH` permite selecionar um navegador instalado; `HABBIT_UI_ROOT=docs` testa os arquivos gerados para Pages. O teste de UI simula apenas o transporte; a autorização, a auditoria, os convites e os conflitos são verificados no PostgreSQL real pelo teste SQL.
+
 ## Executar
 A interface usa HTML, CSS e JavaScript sem dependências. Para produção, execute `node scripts/build.mjs` para gerar o Worker em `dist/server/index.js`, que serve os arquivos e a API autenticada. Servir apenas `dist` permite visualizar a interface, mas não oferece sincronização.
 

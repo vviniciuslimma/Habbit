@@ -41,6 +41,23 @@
   const session=await client.auth.getSession();if(!active||session.data.session?.user.id!==activeUser){lock();throw Error('Entre na sua conta para sincronizar.');}
   const rpc=method==='GET'?'habbit_account_read':'habbit_account_write';const response=await fetch('https://lpjkznammgscespgizud.supabase.co/rest/v1/rpc/'+rpc,{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_79q4O123UaTkQJToI5UIfw_KFwJYh1s',Authorization:'Bearer '+session.data.session.access_token},body:JSON.stringify(method==='GET'?{}:{p_data:body.data,p_revision:body.revision}),signal:AbortSignal.timeout(25000)});if(!response.ok){if(response.status===401)lock();throw Error('Sem sincronização · dados preservados neste aparelho');}const data=await response.json();if(!data)throw Error('Não foi possível abrir seu espaço.');return data;
  };
+ window.habbitGoalsRequest=async(action,data={})=>{
+  const allowed=['list','invite','accept','save','history'];
+  if(!allowed.includes(action))throw Error('Operação de metas inválida.');
+  const session=await client.auth.getSession();
+  if(!active||session.data.session?.user.id!==activeUser){lock();throw Error('Entre na sua conta para acessar as metas.');}
+  let response;
+  try{response=await fetch('https://lpjkznammgscespgizud.supabase.co/rest/v1/rpc/habbit_goals',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_79q4O123UaTkQJToI5UIfw_KFwJYh1s',Authorization:'Bearer '+session.data.session.access_token},body:JSON.stringify({p_action:action,p_data:data}),signal:AbortSignal.timeout(25000)});}
+  catch{throw Error('Sem conexão. Suas alterações continuam neste formulário. Tente salvar novamente.');}
+  if(!response.ok){
+   if(response.status===401){lock();throw Error('Entre novamente para acessar suas metas.');}
+   let payload;try{payload=await response.json();}catch{}
+   if(payload?.code==='40001')throw Error('Esta meta foi atualizada em outro aparelho. Suas alterações continuam neste formulário. Feche e reabra a meta para revisar a versão atual.');
+   if(['22023','42501'].includes(payload?.code))throw Error(payload.message);
+   throw Error('Não foi possível atualizar as metas. Tente novamente.');
+  }
+  return response.json();
+ };
  window.habbitTasksRequest=async(name,params={})=>{
   const allowed=['habbit_tasks_list','habbit_tasks_invite','habbit_tasks_accept','habbit_tasks_create','habbit_tasks_complete','habbit_tasks_disconnect'];
   if(!allowed.includes(name))throw Error('Operação inválida.');
