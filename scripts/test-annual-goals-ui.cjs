@@ -118,6 +118,47 @@ let browser;
  await page.screenshot({path:'/tmp/habbit-metas-2027-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'/tmp/habbit-metas-2027-mobile.png',fullPage:true});
+ // Lavender: infer only complete schedules and calculate net changes by month, independently per scope.
+ await page.clock.setFixedTime(new Date('2027-01-14T16:00:00Z'));
+ const sample=(title,notes,target,current)=>({id:randomUUID(),revision:2,scope:'personal',updated_at:'2027-01-14T16:00:00Z',
+  details:{title,category:'Saúde',mode:'number',current,target,unit:'unidades',status:'active',notes}});
+ const months='Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
+ const gym=sample('Musculação',months.map((name,i)=>`${name}: ${i<6?5:7} treinos`).join('\n'),72,6);
+ const books=sample('Ler livros','Ler 2 livros por mês.',24,1);
+ const incomplete=sample('Corrida','Janeiro: 6 treinos',100,3);
+ const change=(dt,prev,current)=>({created_at:dt,before_details:{mode:'number',current:prev},after_details:{mode:'number',current}});
+ histories[gym.id]=[change('2027-02-11T15:00:00Z',4,6),change('2027-01-11T15:00:00Z',0,4)];
+ histories[books.id]=[change('2027-01-11T15:00:00Z',0,1)];
+ goals.push(gym,books,incomplete);
+ await page.getByRole('button',{name:'Minhas metas'}).click();
+ await page.evaluate(()=>habbitGoalsRefresh(true));
+ await page.getByText('4 / 5',{exact:true}).waitFor({timeout:3000});
+ assert.equal(await page.locator('.pulse-row').count(),2);
+ await page.getByRole('button',{name:'Registrar avanço em Ler livros'}).click();
+ assert.equal(await page.getByLabel('Novo total anual').inputValue(),'2');
+ await page.getByRole('button',{name:'Fechar janela'}).click();
+ assert.equal(books.details.current,1);
+ await page.locator('#month-next').click();
+ await page.getByText('2 / 5',{exact:true}).waitFor({timeout:3000});
+ assert.equal(await page.locator('.pulse-row button').count(),0);
+ await page.getByRole('button',{name:'Nossas metas'}).click();
+ assert.equal(await page.locator('#goal-month').count(),0);
+ await page.getByRole('button',{name:'Minhas metas'}).click();
+ // All routes must remain usable with the toolbar on mobile, desktop and tablet.
+ for(const width of [320,390,768,1024,1366]){
+  await page.setViewportSize({width,height:850});
+  for(const id of await page.evaluate(()=>links.map(l=>l[0]))){
+   await page.evaluate(id=>location.hash=id,id);
+   await page.waitForSelector(`body[data-page="${id}"] #content h1`,{timeout:3000});
+   for(const theme of ['light','dark']){
+    await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Overflow on ${id}, ${width}/${theme}`);
+   }
+  }
+ }
+ await page.locator('.theme-toggle').click();
+ assert(await page.evaluate(()=>['light','dark'].includes(localStorage.getItem('habbit-theme'))&&localStorage.getItem('habbit-theme')===document.documentElement.dataset.theme));
+ console.log('PASS: monthly targets and deltas, confirmed updates, scope isolation, navigation and both themes on all 12 pages.');
  assert.deepEqual(errors,[]);
  console.log('PASS: private/shared creation, numeric/checklist progress, history, escaped titles, filters, stale form retention and 320–1366px light/dark layouts.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server.close();});

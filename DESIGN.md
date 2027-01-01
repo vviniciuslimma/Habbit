@@ -1,32 +1,31 @@
-# Design System: Habbit
-**Project ID:** vviniciuslimma/Habbit — revisão local de 22/12/2026
+# Habbit Lavanda
 
-## 1. Visual Theme & Atmosphere
-Um caderno pessoal digital, calmo e preciso. A assinatura está no ritmo dos registros circulares e no painel de foco em ameixa; o restante mantém discrição. Hábitos de hoje, tempo de foco e revisão semanal formam a sequência principal. Nenhuma ilustração decorativa, gradiente, frase motivacional ou animação de entrada compete com a tarefa.
+A tela Hoje abre com o progresso diário e semanal. A ordem dos blocos, os hábitos, as cores personalizadas e a escolha entre claro e escuro continuam sob controle de cada pessoa.
 
-Revisão da direção: um dashboard com cartões idênticos repetiria o problema atual. Por isso, o resumo do dia é uma faixa aberta, os hábitos têm linhas leves e o cronômetro tem uma superfície própria. O quadro mensal continua sendo o traço reconhecível do bullet journal.
+## Identidade
 
-## 2. Color Palette & Roles
-- Grafite violeta (#24232C): fundo escuro confortável, sem preto absoluto.
-- Papel ameixa (#2C2B36): superfícies de trabalho.
-- Lavanda (#BEA7EF): ação principal, foco e seleção no tema escuro.
-- Tinta clara (#F1EDF8): texto principal.
-- Névoa lilás (#BDB6CA): texto secundário legível.
-- Sálvia (#A7C7AE): conclusão; acompanhada de marca de confirmação e nome acessível.
-- Tema claro: papel (#F7F5FA), texto (#302A40), roxo (#71509F). A preferência atual de tema é preservada.
-- Planejado: pêssego discreto. Dias passados sem conclusão permanecem sem preenchimento.
+- O coelho do Habbit fica no centro dos anéis. Cada indicador tem valor e rótulo em texto ao lado.
+- Fundo grafite #101014 no escuro, cinza lavanda #F4F3F8 no claro. Superfícies #1A1A21 e #FFFFFF, respectivamente. Texto principal #F5F2FF e #201E29.
+- Lavanda #BCA6FF no escuro e violeta #6940D1 no claro. Os painéis de progresso mantêm o fundo escuro em ambos os temas.
+- Os anéis seguem a ordem da legenda. Lavanda no exterior, verde menta no meio e damasco no centro. Situações de metas e pagamentos combinam texto, ícone e cor.
+- DM Sans local, títulos com peso 600 e valores com algarismos tabulares. Metadados em 13–14 px. Texto e ações devem se ajustar à largura disponível.
 
-## 3. Typography Rules
-DM Sans, hospedada no próprio aplicativo, com fallback de sistema. Uma família evita competição visual. Títulos de página de 28 a 36 px, títulos de seção de 18 px e conteúdo de 16 px. Labels de 14 px e metadados de 13 px; microtexto apenas no quadro de dias. Números do relógio e valores usam algarismos tabulares. Texto alinhado à esquerda, com linhas de leitura curtas. Sem etiquetas decorativas em maiúsculas.
+## Componentes
 
-## 4. Component Stylings
-* **Buttons:** cantos suaves de 10 px; ação principal lavanda, ações secundárias discretas com contorno. Alvos de toque de pelo menos 44 px nas ações principais. Ícones SVG de traço uniforme e significado concreto.
-* **Cards/Containers:** superfícies planas, sem sombras repetidas. Cantos de 16 px para módulos, 10 px para controles. O painel de foco recebe contorno roxo e contraste próprio.
-* **Inputs/Forms:** labels persistentes, fundo sutil, bordas visíveis e foco de 3 px. Diálogos nativos com rolagem interna e fechamento nomeado. Mensagens de estado anunciadas sem interromper a leitura.
-* **Habit board:** círculos preservados, números e dias da semana; tabela rolável apenas dentro do quadro em telas estreitas. Concluído tem confirmação além da cor. Nenhuma mudança nos registros.
-* **Navigation:** grupos pequenos, página atual com traço lateral e peso de fonte. Área de navegação rola independente do rodapé. No celular, navegação inferior com rótulos e menu expansível.
+Os tokens de tema estão em `dist/design.css`. A camada `dist/lavender.css` reúne controles, painéis, navegação e variações responsivas. `dist/goals.css` define a estrutura da página de metas.
 
-## 5. Layout Principles
-Margem lateral ampla no desktop e 16–20 px no celular, escala de espaçamento de 4/8/12/16/24/32 px. Hábitos e foco compartilham a primeira linha quando há espaço real; no celular seguem a ordem de leitura. Revisão semanal vem em seguida para novos layouts. Layouts personalizados, filtros, tema e densidade existentes são preservados. Nenhum painel flutuante invade os hábitos. Formulários, agenda, finanças, diário, treinos e Eevee usam os mesmos tokens, sem trocar contratos de dados ou autenticação.
+Ações principais usam um reflexo lavanda. A seleção em controles segmentados tem fundo grafite em relevo e texto branco. Cantos de 14–16 px para controles e 20–28 px para painéis. O quadro de hábitos conserva as bolinhas, as marcações de conclusão e a rolagem dentro do quadro. No celular a adição rápida fica no topo e a navegação principal fica na base.
 
-Teclado: link para pular navegação, foco visível, Escape para sair dos diálogos e menus. Movimento reduzido respeitado. Tema claro e escuro revisados. Testes com dados fictícios, sem gravações no Supabase.
+Ao trocar de página, o foco acompanha o título. Os controles mantêm contorno de teclado, rótulos acessíveis e suporte a movimento reduzido. A preferência de tema é local no aparelho.
+
+## Dados de progresso
+
+O app usa os totais salvos. Na página de metas, o painel identifica descrições com doze linhas como “Janeiro: 8 treinos” ou uma frequência fixa como “2 livros por mês”. A soma deve corresponder ao alvo anual. Até três metas aparecem no painel, com prioridade para musculação, corrida e leitura. Sem divisão reconhecida, o resumo mostra as metas concluídas do ano.
+
+O avanço mensal soma a variação líquida do histórico pela data de registro no fuso local. O atalho de adição abre uma confirmação do total anual. A página Treinos conta sessões de treino e distância registradas separadamente. Nenhuma sessão altera uma meta automaticamente.
+
+## Verificação
+
+- Gerar o site com `node scripts/build-pages.mjs` e o Worker com `node scripts/build.mjs`.
+- Executar os testes em `scripts/test-*.mjs` e `node --test tests/*.cjs`.
+- Com Playwright disponível, executar `node scripts/test-annual-goals-ui.cjs`. Definir `CHROMIUM_PATH` quando o Chromium estiver fora do local padrão. O teste usa dados simulados e verifica as 12 páginas nos dois temas.

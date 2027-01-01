@@ -13,39 +13,129 @@
  const amount=d=>{const p=progress(d);return d.mode==='steps'?`${p.current} de ${p.target} etapas`:d.unit==='R$'?`${money(p.current)} de ${money(p.target)}`:`${number(p.current)} de ${number(p.target)}${d.unit?' '+d.unit:''}`;};
  const all=()=>state.goals.filter(g=>g.scope===scope);
  const find=id=>state.goals.find(g=>g.id===id);
- const paths={user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',edit:'<path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-2 2 5 5"/>',history:'<path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7m2-4v5l3 2"/>',trash:'<path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/>',arrowRight:'<path d="M5 12h14m-6-6 6 6-6 6"/>'};
+ const paths={active:'<circle cx="12" cy="12" r="9" stroke-width="2.5" stroke-dasharray="3.2 3.87"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',edit:'<path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-2 2 5 5"/>',history:'<path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7m2-4v5l3 2"/>',trash:'<path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/>',arrowRight:'<path d="M5 12h14m-6-6 6 6-6 6"/>'};
  const icon=id=>paths[id]?`<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id]}</svg>`:uiIcon(id);
 
- function summary(){const goals=all();return `<div class="goals-summary" aria-label="Resumo das metas de 2027">${[['planned','Planejadas'],['active','Em andamento'],['done','Concluídas']].map(([key,label])=>`<div><strong>${goals.filter(g=>g.details.status===key).length}</strong><span>${label}</span></div>`).join('')}<p>${scope==='shared'?'Um ano para construir juntos.':'Seus planos, um passo por vez.'}</p></div>`;}
- function goalCard(g){const d=g.details,p=progress(d),pct=percent(d),next=d.mode==='steps'?d.steps.find(s=>!s.done)?.title:null,late=d.status!=='done'&&d.due_date&&d.due_date<today();return `<article class="annual-goal ${d.status==='done'?'annual-goal-done':''}">
-  <div class="annual-goal-meta"><span>${esc(d.category)}</span><span class="goal-status goal-status-${d.status}">${d.status==='done'?icon('check'):''}${statusLabels[d.status]}</span></div>
-  <h2>${esc(d.title)}</h2>${d.notes?`<p class="goal-notes">${esc(d.notes)}</p>`:''}
-  <div class="goal-progress-label"><span>${esc(amount(d))}</span><strong>${pct}%</strong></div>
-  <div class="goal-track" role="progressbar" aria-label="Progresso de ${esc(d.title)}" aria-valuemin="0" aria-valuemax="${p.target}" aria-valuenow="${p.current}" aria-valuetext="${esc(amount(d))}"><span style="width:${pct}%"></span></div>
-  <div class="goal-next">${d.status==='done'?`${icon('check')}<span>Meta conquistada.</span>`:next?`${icon('arrowRight')}<span>Próximo passo: ${esc(next)}</span>`:`${icon('target')}<span>${d.status==='planned'?'Tudo começa com o primeiro passo.':'Continue registrando seus avanços.'}</span>`}</div>
-  <div class="goal-deadline ${late?'goal-overdue':''}">${icon('calendar')}<span>${late?'Prazo passou: ':''}${date(d.due_date)}</span></div>
-  <div class="goal-card-actions"><button class="primary" onclick="habbitGoalProgress('${g.id}')" aria-label="Atualizar progresso de ${esc(d.title)}">Atualizar progresso</button><button class="goal-icon-action" onclick="habbitGoalForm('${g.id}')" aria-label="Editar ${esc(d.title)}" title="Editar meta">${icon('edit')}</button><button class="goal-icon-action" onclick="habbitGoalHistory('${g.id}')" aria-label="Histórico de ${esc(d.title)}" title="Ver histórico">${icon('history')}</button></div>
-  <p class="goal-last-update">${scope==='shared'?`Atualizada por <b>${esc(g.updated_by_name)}</b>`:'Última atualização'} <time datetime="${esc(g.updated_at)}">${timestamp(g.updated_at)}</time></p>
- </article>`;}
+ const months=Array.from({length:12},(_,i)=>new Date(YEAR,i,1).toLocaleDateString('pt-BR',{month:'long'}));
+ let selectedMonth=now().getFullYear()<YEAR?0:now().getFullYear()>YEAR?11:now().getMonth();
+ const totals=new Map();
+ function monthlyPlan(d){
+  if(d.mode!=='number'||!d.notes)return null;
+  // Recognize an explicit 12-month breakdown or a fixed monthly amount. Never guess quotas.
+  const lines=d.notes.toLowerCase().split('\n').map(s=>s.trim());
+  const values=months.map(m=>Number(lines.find(l=>l.startsWith(m+':'))?.split(':')[1].trim().match(/^(?:r\$\s*)?([\d.,]+)/)?.[1]?.replace(',','.')));
+  const fixed=d.notes.match(/(?:^|\s)(?:R\$\s*)?(\d+(?:,\d+)?)\s+(?:[\p{L}]+\s+)?por mês/iu);
+  if(values.every(Number.isNaN)&&fixed)values.fill(Number(fixed[1].replace(',','.')));
+  if(!values.every(v=>v>=0)||Math.abs(values.reduce((n,v)=>n+v,0)-d.target)>1e-6)return null;
+  return values;
+ }
+ function featured(){
+  const priorities=['dumbbell','run','book'];
+  return all().map(g=>{
+   const plan=monthlyPlan(g.details),key=habitIconKey({name:g.details.title}),rank=priorities.indexOf(key);
+   return {g,plan,key,rank:rank<0?3:rank};
+  }).filter(item=>item.plan).sort((a,b)=>a.rank-b.rank).slice(0,3);
+ }
+ // The immutable event time is the only date available for a progress change.
+ function monthValues(history){
+  const values=months.map(()=>0);
+  for(const h of history){
+   const when=new Date(h.created_at);
+   if(when.getFullYear()!==YEAR||h.after_details.mode!=='number')continue;
+   values[when.getMonth()]+=h.after_details.current-(h.before_details?.current||0);
+  }
+  return values;
+ }
+ function readMonths(){
+  const node=document.querySelector('#goal-month');
+  if(!node||document.body.classList.contains('auth-locked'))return;
+  for(const {g} of featured()){
+   if(totals.get(g.id)?.revision===g.revision)continue;
+   const entry={revision:g.revision};
+   totals.set(g.id,entry);
+   if(g.revision===1&&g.details.current===0){entry.values=months.map(()=>0);continue;}
+   Promise.resolve().then(()=>call('history',{id:g.id})).then(history=>{
+    entry.values=monthValues(history);
+   }).catch(()=>{entry.failed=true}).finally(()=>{
+    if(totals.get(g.id)!==entry||scope!==g.scope)return;
+    const panel=document.querySelector('#goal-month');
+    if(panel)updatePanel(panel);
+   });
+  }
+ }
+ function updatePanel(node){
+  const active=node.contains(document.activeElement)?document.activeElement.id:null;
+  node.innerHTML=monthPanel();
+  if(active)document.getElementById(active)?.focus({preventScroll:true});
+ }
+ window.habbitGoalMonth=step=>{
+  selectedMonth=Math.max(0,Math.min(11,selectedMonth+step));
+  updatePanel(document.querySelector('#goal-month'));
+ };
+ function monthPanel(){
+  const items=featured(),ratios=[],labels={dumbbell:'Musculação',run:'Corrida',book:'Leitura'};
+  const rows=items.map(({g,key,plan},i)=>{
+   const d=g.details,goal=plan[selectedMonth],record=totals.get(g.id);
+   const value=g.revision===1&&d.current===0?0:record?.revision===g.revision?record.values?.[selectedMonth]:null;
+   ratios.push(goal&&value!=null?value/goal:0);
+   const canAdd=now().getFullYear()===YEAR&&selectedMonth===now().getMonth()&&d.current<d.target;
+   const text=d.unit==='R$'?money:number;
+   return `<div class="pulse-row"><i class="pulse-dot"></i>
+    <span title="${esc(d.title)}">${esc(labels[key]||d.title)}</span>
+    <span class="pulse-amount"><b>${value!=null?text(value):record?.failed?'—':'…'}</b> / ${text(goal)}</span>
+    ${canAdd?`<button id="add-${g.id}" aria-label="Registrar avanço em ${esc(d.title)}" onclick="habbitGoalProgress('${g.id}',true)">${icon('plus')}</button>`:''}
+    </div>`;
+  }).join('');
+  return `<section class="goal-pulse dark-panel">${progressRings('goals',ratios)}
+   <div class="pulse-data"><div class="pulse-head"><h2 aria-live="polite">Ritmo de ${months[selectedMonth]}</h2>
+   <button id="month-prev" aria-label="Mês anterior" onclick="habbitGoalMonth(-1)" ${selectedMonth===0?'disabled':''}>${icon('arrowRight')}</button>
+   <button id="month-next" aria-label="Próximo mês" onclick="habbitGoalMonth(1)" ${selectedMonth===11?'disabled':''}>${icon('arrowRight')}</button></div>
+   <div>${rows}</div><small>Avanços pela data de registro${items.some(({g})=>totals.get(g.id)?.failed)?' · Histórico indisponível para alguns valores':''}</small></div></section>`;
+ }
+ function overview(){
+  const goals=all();
+  if(!goals.length)return '';
+  if(featured().length)return `<div id="goal-month">${monthPanel()}</div>`;
+  const done=goals.filter(g=>g.details.status==='done').length;
+  return `<section class="year-pulse dark-panel">${progressRings('year',[done/goals.length])}<div><h2>${done} de ${goals.length} ${goals.length===1?'meta concluída':'metas concluídas'}</h2><span>${goals.filter(g=>g.details.status==='active').length} em andamento</span></div></section>`;
+ }
+ function goalCard(g){
+  const d=g.details,p=progress(d),pct=percent(d),next=d.mode==='steps'?d.steps.find(s=>!s.done)?.title:null;
+  const late=d.status!=='done'&&d.due_date&&d.due_date<today();
+  const key=habitIconKey({name:d.title}),fallback={'Finanças':'wallet','Saúde':'heart','Carreira':'study','Relacionamento':'heart','Estudos':'book'};
+  return `<article class="annual-goal annual-goal-${d.status}">
+   <div class="goal-identity"><span class="goal-tile">${icon(key==='habit'?fallback[d.category]||'target':key)}</span>
+   <div><h2><button class="goal-title" onclick="habbitGoalProgress('${g.id}')">${esc(d.title)}</button></h2><span>${esc(d.category)}</span>${scope==='shared'?`<p class="goal-last-update">Atualizada por <b>${esc(g.updated_by_name)}</b></p>`:''}</div></div>
+   <span class="goal-status goal-status-${d.status}">${icon(d.status==='done'?'habit':d.status==='active'?'active':'clock')}${statusLabels[d.status]}</span>
+   <div class="goal-meter"><div class="goal-progress-label"><span>${esc(amount(d))}</span><strong>${pct}%</strong></div>
+    <div class="goal-track" role="progressbar" aria-label="Progresso de ${esc(d.title)}" aria-valuemin="0" aria-valuemax="${p.target}" aria-valuenow="${p.current}" aria-valuetext="${esc(amount(d))}"><span style="width:${pct}%"></span></div></div>
+   <div class="goal-card-actions"><button class="goal-icon-action" title="Atualizar progresso" onclick="habbitGoalProgress('${g.id}')" aria-label="Atualizar progresso de ${esc(d.title)}">${icon(d.mode==='steps'?'checkin':'plus')}</button><button class="goal-icon-action" onclick="habbitGoalForm('${g.id}')" aria-label="Editar ${esc(d.title)}" title="Editar meta">${icon('edit')}</button><button class="goal-icon-action" onclick="habbitGoalHistory('${g.id}')" aria-label="Histórico de ${esc(d.title)}" title="Ver histórico">${icon('history')}</button></div>
+   <details class="goal-info"><summary>Detalhes${late?' · Prazo vencido':''}${next?' · '+esc(next):''}</summary>
+   ${d.notes?`<p class="goal-notes">${esc(d.notes)}</p>`:''}
+   <div class="goal-deadline ${late?'goal-overdue':''}">${icon('calendar')}<span>${late?'Prazo passou em ':''}${date(d.due_date)}</span></div>
+   <p class="goal-last-update">Última atualização <time datetime="${esc(g.updated_at)}">${timestamp(g.updated_at)}</time></p>
+   </details>
+  </article>`;
+ }
  function sharing(){if(scope!=='shared')return '';return state.space?`<div class="goals-partner"><span class="goals-partner-icon">${icon('users')}</span><div><strong>Você e ${esc(state.space.partner_name)}</strong><p>Os dois podem criar metas e registrar cada conquista.</p></div><button class="tiny" onclick="habbitGoalsRefresh(true)">Atualizar</button></div>`:`<div class="goals-connect"><div class="goals-connect-icon">${icon('users')}</div><h2>Um espaço para os planos de vocês.</h2><p>Conectem suas contas para acompanhar as mesmas metas, cada um no seu Habbit.</p><div><button class="primary" onclick="habbitGoalsInvite()">Gerar convite</button><button onclick="habbitGoalsAccept()">Tenho um código</button></div><small>O convite compartilha apenas as metas criadas em Nossas metas.</small></div>`;}
  function body(){
   const toolbar=`<div class="goals-scope" role="group" aria-label="Visibilidade das metas"><button aria-pressed="${scope==='personal'}" onclick="habbitGoalsScope('personal')">${icon('user')}Minhas metas</button><button aria-pressed="${scope==='shared'}" onclick="habbitGoalsScope('shared')">${icon('users')}Nossas metas</button></div>`;
   if(!loaded)return toolbar+`<div class="goals-loading" role="status"><p>${esc(error||'Carregando seus planos para 2027…')}</p>${error?'<button onclick="habbitGoalsRefresh(true)">Tentar novamente</button>':''}${!window.habbitGoalsRequest?'<p><a href="https://vviniciuslimma.github.io/Habbit/#desafios">Entrar no Habbit para acessar minhas metas</a></p>':''}</div>`;
   const goals=all().filter(g=>(statusFilter==='all'||g.details.status===statusFilter)&&(categoryFilter==='all'||g.details.category===categoryFilter));
-  return toolbar+`${error?`<p class="goal-error" role="status">${esc(error)} <button onclick="habbitGoalsRefresh(true)">Tentar novamente</button></p>`:''}`+sharing()+summary()+
-  ((scope==='personal'||state.space)?`<div class="goals-filters"><label>Situação<select aria-label="Filtrar por situação" onchange="habbitGoalsFilter('status',this.value)"><option value="all">Todas as situações</option>${Object.entries(statusLabels).map(([key,label])=>`<option value="${key}" ${statusFilter===key?'selected':''}>${label}</option>`).join('')}</select></label><label>Categoria<select aria-label="Filtrar por categoria" onchange="habbitGoalsFilter('category',this.value)"><option value="all">Todas as categorias</option>${categories.map(c=>`<option ${categoryFilter===c?'selected':''}>${c}</option>`).join('')}</select></label><span>${goals.length} ${goals.length===1?'meta':'metas'}</span></div>`+
+  return toolbar+`${error?`<p class="goal-error" role="status">${esc(error)} <button onclick="habbitGoalsRefresh(true)">Tentar novamente</button></p>`:''}`+sharing()+overview()+
+  ((scope==='personal'||state.space)?`<div class="goals-filters"><h2>Metas do ano <small>${goals.length}</small></h2><label><select aria-label="Filtrar por situação" onchange="habbitGoalsFilter('status',this.value)"><option value="all">Situação</option>${Object.entries(statusLabels).map(([key,label])=>`<option value="${key}" ${statusFilter===key?'selected':''}>${label} (${all().filter(g=>g.details.status===key).length})</option>`).join('')}</select></label><label><select aria-label="Filtrar por categoria" onchange="habbitGoalsFilter('category',this.value)"><option value="all">Categoria</option>${categories.map(c=>`<option ${categoryFilter===c?'selected':''}>${c}</option>`).join('')}</select></label></div>`+
   (goals.length?`<div class="goals-grid">${goals.map(goalCard).join('')}</div>`:`<div class="goals-empty">${icon('target')}<h2>${all().length?'Nenhuma meta com esses filtros.':scope==='personal'?'O que você quer conquistar em 2027?':'Vocês ainda não criaram uma meta juntos.'}</h2><p>${all().length?'Tente outra situação ou categoria.':'Crie uma meta e divida o caminho em pequenos avanços.'}</p>${all().length?'<button onclick="habbitGoalsClearFilters()">Limpar filtros</button>':'<button class="primary" onclick="habbitGoalForm()">Criar primeira meta</button>'}</div>`):'');
  }
- function paint(){const node=document.querySelector('#annual-goals-body'),active=document.activeElement,action=node?.contains(active)?active.getAttribute('onclick'):null,selectLabel=node?.contains(active)&&active.tagName==='SELECT'?active.getAttribute('aria-label'):null;if(node){node.innerHTML=body();if(action)[...node.querySelectorAll('button')].find(b=>b.getAttribute('onclick')===action)?.focus({preventScroll:true});if(selectLabel)[...node.querySelectorAll('select')].find(s=>s.getAttribute('aria-label')===selectLabel)?.focus({preventScroll:true});}const button=document.querySelector('#annual-goal-new');if(button)button.disabled=!loaded||(scope==='shared'&&!state.space);}
+ function paint(){const node=document.querySelector('#annual-goals-body'),active=document.activeElement,action=node?.contains(active)?active.getAttribute('onclick'):null,selectLabel=node?.contains(active)&&active.tagName==='SELECT'?active.getAttribute('aria-label'):null;if(node){node.innerHTML=body();readMonths();if(action)[...node.querySelectorAll('button')].find(b=>b.getAttribute('onclick')===action)?.focus({preventScroll:true});if(selectLabel)[...node.querySelectorAll('select')].find(s=>s.getAttribute('aria-label')===selectLabel)?.focus({preventScroll:true});}const button=document.querySelector('#annual-goal-new');if(button)button.disabled=!loaded||(scope==='shared'&&!state.space);}
  async function refresh(force=false){
   if(document.body.classList.contains('auth-locked'))return false;
   if(inFlight){if(!force)return inFlight;await inFlight;return refresh(true);}
   if(!force&&loaded&&Date.now()-lastLoad<10000)return true;
-  inFlight=Promise.resolve().then(async()=>{try{const result=await call('list');const changed=!loaded||error||JSON.stringify(state)!==JSON.stringify(result);state=result;loaded=true;lastLoad=Date.now();error='';if(changed)paint();return true;}catch(e){error=e.message||'Não foi possível atualizar as metas. Tente novamente.';paint();return false;}finally{inFlight=null;}});
+  inFlight=Promise.resolve().then(async()=>{try{const result=await call('list');const changed=!loaded||error||JSON.stringify(state)!==JSON.stringify(result);state=result;for(const [id,entry] of totals)if(!find(id)||entry.failed)totals.delete(id);loaded=true;lastLoad=Date.now();error='';if(changed)paint();else readMonths();return true;}catch(e){error=e.message||'Não foi possível atualizar as metas. Tente novamente.';paint();return false;}finally{inFlight=null;}});
   return inFlight;
  }
- window.habbitGoalsPage=()=>`<div class="goals-page"><div class="pagehead goals-pagehead"><div><h1>Metas 2027</h1><p>Um espaço para o que você quer viver e conquistar.</p></div><button id="annual-goal-new" class="primary" onclick="habbitGoalForm()" ${!loaded||(scope==='shared'&&!state.space)?'disabled':''}>${icon('plus')}Nova meta</button></div><section id="annual-goals-body" aria-label="Metas do ano">${body()}</section><details class="goals-legacy"><summary>Hábitos e desafios de leitura</summary><div>${challenges()}</div></details></div>`;
- window.habbitGoalsMounted=()=>{if(page==='desafios')void refresh();};
+ window.habbitGoalsPage=()=>`<div class="goals-page"><div class="pagehead goals-pagehead"><div><h1>Metas 2027</h1></div><button id="annual-goal-new" class="primary" onclick="habbitGoalForm()" ${!loaded||(scope==='shared'&&!state.space)?'disabled':''}>${icon('plus')}Nova meta</button></div><section id="annual-goals-body" aria-label="Metas do ano">${body()}</section><details class="goals-legacy"><summary>Hábitos e desafios de leitura</summary><div>${challenges()}</div></details></div>`;
+ window.habbitGoalsMounted=()=>{if(page==='desafios'){if(loaded)readMonths();void refresh();}};
  window.habbitGoalsRefresh=refresh;
  window.habbitGoalsScope=value=>{scope=value;statusFilter='all';categoryFilter='all';paint();};
  window.habbitGoalsFilter=(key,value)=>{if(key==='status')statusFilter=value;else categoryFilter=value;paint();};
@@ -88,10 +178,10 @@
     await saveGoal(g,details,chosenScope,createId);
    });
  };
- window.habbitGoalProgress=id=>{
+ window.habbitGoalProgress=(id,increment=false)=>{
   const g=find(id);if(!g)return;const d=clone(g.details);
-  const html=d.mode==='steps'?`<div class="goal-progress-checklist">${d.steps.map(s=>`<label><input type="checkbox" name="goal-step" value="${s.id}" ${s.done?'checked':''}><span>${esc(s.title)}</span></label>`).join('')}</div>`:input('current','Valor atual','number',d.current,`required min="0" max="${d.target}" step="any"`)+`<p class="sub">Meta: ${esc(d.unit==='R$'?money(d.target):number(d.target)+(d.unit?' '+d.unit:''))}</p>`;
-  showDialog('Atualizar progresso',`<h3 class="goal-dialog-title">${esc(d.title)}</h3>${html}<p class="sub">${g.scope==='shared'?'Seu nome aparecerá no histórico desta atualização.':'O avanço fica salvo no histórico da meta.'}</p>`,async form=>{
+  const html=d.mode==='steps'?`<div class="goal-progress-checklist">${d.steps.map(s=>`<label><input type="checkbox" name="goal-step" value="${s.id}" ${s.done?'checked':''}><span>${esc(s.title)}</span></label>`).join('')}</div>`:input('current',increment?'Novo total anual':'Valor atual','number',increment&&d.unit!=='R$'?Math.min(d.target,d.current+1):d.current,`required min="0" max="${d.target}" step="any"`)+`<p class="sub">Meta: ${esc(d.unit==='R$'?money(d.target):number(d.target)+(d.unit?' '+d.unit:''))}</p>`;
+  showDialog('Atualizar progresso',`<h3 class="goal-dialog-title">${esc(d.title)}</h3>${increment?`<p class="sub">Total anterior no ano · ${esc(amount(d))}</p>`:''}${html}<p class="sub">${g.scope==='shared'?'Seu nome aparecerá no histórico desta atualização.':'O avanço fica salvo no histórico da meta.'}</p>`,async form=>{
    if(d.mode==='steps'){const done=new Set(new FormData(form).getAll('goal-step'));d.steps=d.steps.map(s=>({...s,done:done.has(s.id)}));}
    else {d.current=Number(form.elements.current.value);if(!Number.isFinite(d.current)||d.current<0||d.current>d.target)throw Error('Informe um valor entre zero e o valor da meta.');}
    await saveGoal(g,d,g.scope);
@@ -117,6 +207,6 @@
  window.habbitGoalsCopyCode=async()=>{const input=document.querySelector('input[name="goal-code"]');try{await navigator.clipboard.writeText(input.value);toast('Código copiado.');}catch{input.select();toast('Selecione e copie o código.');}};
  window.habbitGoalsAccept=()=>showDialog('Conectar nossas metas',`<p>Depois de conectar, os dois poderão criar e editar as mesmas metas de 2027.</p>${input('code','Código recebido','text','','required minlength="32" maxlength="36" autocomplete="off" spellcheck="false"')}`,async form=>{await call('accept',{code:form.elements.code.value.trim()});scope='shared';},'Conectar contas');
  document.addEventListener('DOMContentLoaded',()=>{if(page==='desafios')render();window.habbitAuthReady?.then(()=>{if(page==='desafios')void refresh(true);});});
- window.addEventListener('focus',()=>{if(page==='desafios')void refresh();});
+ window.addEventListener('focus',()=>{if(page==='desafios'){if(loaded)readMonths();void refresh();}});
  setInterval(()=>{if(page==='desafios'&&!document.hidden)void refresh();},15000);
 })();

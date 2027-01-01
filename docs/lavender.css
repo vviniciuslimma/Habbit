@@ -1,0 +1,203 @@
+/* Habbit Lavender · shared components. The dark inset panels have the same
+   local palette on both themes. Data colors are defined in design.css. */
+:root {
+ --glass:radial-gradient(80% 85% at 52% 0,#9772fd77,transparent),linear-gradient(170deg,#cdb7ff 6%,#b496ff 48%,#dccaff 92%);
+ --glass-edge:inset 0 1px 2px 1px #ffffffb0,inset 0 -2px 7px #fff8,0 3px 12px #52239a28,0 0 22px #966aff17;
+ --lift:0 3px 6px #08061720,0 6px 18px #08061714,inset 0 1px 2px #ffffff40;
+ --inset:radial-gradient(ellipse 48% 145% at 16% 38%,#382d57aa,transparent),linear-gradient(122deg,#24222d,#1b1a23 57%,#201f28);
+ --lav:#bb9bff;--mint:#58e9c4;--apricot:#ffb178;
+}
+html[data-theme] :is(.card,dialog,.authcard,.timer-dock,.rest-widget) {
+ border-radius:24px;border-color:var(--panel-rim);box-shadow:var(--shadow),inset 0 1px 1px var(--panel-rim);
+}
+html[data-theme] dialog {box-shadow:0 22px 66px #08061650}
+dialog::backdrop {background:#07060d99;backdrop-filter:blur(6px)}
+html[data-theme] :is(input,select,textarea):not([type=radio],[type=checkbox]) {border-radius:14px}
+button {border-radius:14px;transition:background-color .17s,box-shadow .17s,color .17s,transform .15s}
+html[data-theme] body button.primary,html[data-theme] aside button.quick-add {
+ color:#251645;border:0;background:var(--glass);border-radius:26px;box-shadow:var(--glass-edge);font-weight:600;
+}
+html[data-theme] body button.primary:not(.tiny,.icon-button) {padding-inline:20px;min-height:46px}
+html[data-theme] body button.primary:not(:disabled):hover,html[data-theme] aside button.quick-add:hover {
+ filter:brightness(1.045);box-shadow:var(--glass-edge),0 4px 14px #966aff28
+}
+html[data-theme] button.primary:active {transform:scale(.975)}
+html[data-theme] :is(.view-switch,.tasks-tabs,.auth-tabs,.goals-scope) {
+ display:flex;align-items:stretch;border:1px solid var(--panel-rim);background:var(--surface-subtle);gap:4px;padding:4px;border-radius:19px;
+}
+html[data-theme=light] :is(.goals-scope,.tasks-tabs) {background:white}
+html[data-theme] :is(.view-switch,.tasks-tabs,.auth-tabs,.goals-scope) button {
+ color:var(--muted);background:transparent;border:0;border-radius:15px;box-shadow:none;min-width:0;font-weight:500;flex:1 1 auto;
+}
+html[data-theme] :is(.view-switch,.tasks-tabs,.auth-tabs,.goals-scope) button[aria-pressed=true],
+html[data-theme] #nav a.active,html[data-theme] .mobile-tabs :is(a,button).active {
+ background:var(--raised);color:white;box-shadow:var(--lift);border-color:transparent;
+}
+html[data-theme] :is(.tag,.event,.empty-icon,.stat,.habiticon,.checkin-home-icon,.training-exercise,.detail-stats>div,.well-stat,.diary-history-item) {border-radius:15px}
+html[data-theme] .tag {border-radius:9px;border-color:transparent;color:var(--purple);background:var(--accent-soft);font-weight:500}
+.pagehead h1 {font-size:clamp(32px,3.2vw,46px);letter-spacing:-.055em;line-height:1.12}
+.cardhead h2 {font-size:1.22rem;letter-spacing:-.035em}
+.pagehead>div {min-width:0}
+html[data-theme] .theme-toggle {background:var(--surface-subtle);border:1px solid var(--line);border-radius:50%;width:42px;height:42px}
+.brand .rabbit svg :is(circle,path[stroke]) {color:var(--sidebar)}
+.brand .rabbit svg circle {fill:var(--sidebar)}.brand .rabbit svg path[stroke] {stroke:var(--sidebar)}
+#nav a.active::before {display:none}
+#nav a {border-radius:15px}
+#nav a.active>span {color:var(--lav)}
+html[data-theme] aside button.quick-add {justify-content:center}
+aside #nav {gap:16px}
+.nav-label {font-weight:600}
+html[data-theme] .profile>b {border-radius:50%;background:var(--accent-soft);color:var(--purple)}
+@media(min-width:851px) {
+ aside>small {margin-bottom:18px}
+ header {gap:12px}
+ header .global-search-button {border-radius:25px}
+}
+@media(max-width:850px) {
+ html[data-theme] .mobile-tabs {background:color-mix(in srgb,var(--sidebar) 94%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+ html[data-theme] .mobile-tabs :is(a,button) {border-radius:16px}
+ .pagehead h1 {font-size:32px}
+ html[data-theme] .card {border-radius:21px}
+ html[data-theme] .theme-toggle {width:38px;height:38px}
+}
+/* Inset surfaces and concentric progress */
+.dark-panel {
+ position:relative;isolation:isolate;overflow:hidden;border-radius:28px;display:flex;align-items:center;
+ color:#faf8ff;background:var(--inset);box-shadow:inset 0 1px 1px #ffffff28,0 10px 24px #09041618;
+ margin:0 0 24px;--focus:#d5c0ff;
+}
+.dark-panel h2 {color:inherit}
+.pulse-art {position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1;flex:none}
+.pulse-art:before {position:absolute;content:"";inset:-90%;background:repeating-radial-gradient(circle,transparent 0 30px,#c9adff12 30.5px 31px);mask-image:radial-gradient(circle,transparent 23%,black 26%,transparent 66%);z-index:-1;pointer-events:none}
+html .pulse-art>svg,.goals-page .pulse-art>svg {width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.pulse-art span {width:23%;display:block;color:#ede2ff;filter:drop-shadow(0 3px 10px #b695ff55)}
+html .pulse-art span svg {width:100%;height:auto;display:block}
+.pulse-art circle[fill=white] {fill:#221d31}
+.pulse-art path[stroke=white] {stroke:#221d31}
+.pulse-dot {display:inline-block;flex:none;width:10px;height:10px;background:var(--dot);box-shadow:0 0 10px color-mix(in srgb,var(--dot) 42%,transparent);border-radius:50%}
+.day-pulse {display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));padding:18px 4%;gap:4%}
+.day-pulse .pulse-art {width:clamp(100px,9vw,136px)}
+.day-pulse>div:nth-child(2) {--dot:var(--lav)}
+.day-pulse>div:nth-child(3) {--dot:var(--mint)}
+.day-pulse>div:not(.pulse-art)>span {font-size:15px;display:flex;gap:9px;align-items:center;color:#dedbea}
+.day-pulse .nav-icon {width:18px;height:18px;color:var(--apricot)}
+.day-pulse strong,.training-overview strong {font-size:clamp(25px,2.4vw,36px);letter-spacing:-.04em;line-height:1.3;display:block;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}
+.day-pulse small {font-size:.65em;color:#bbb7ce;font-weight:400}
+.training-overview {gap:4%;padding:28px 4%;justify-content:space-between}
+.training-overview h2 {font-size:23px;letter-spacing:-.04em}
+.training-overview>div {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;color:#dfdbee;font-size:14px}
+.training-overview strong {grid-column:1/-1;margin:0;color:white}
+.training-overview svg {width:21px;height:21px;color:var(--lav)}
+.training-overview>div:nth-child(3) svg {color:var(--mint)}
+.training-overview>div:nth-child(4) svg {color:var(--apricot)}
+@media(max-width:980px) {
+ .day-pulse>div:not(.pulse-art)>span {font-size:14px}
+ .training-overview {flex-wrap:wrap;row-gap:18px}
+ .training-overview h2 {width:100%}
+}
+@media(max-width:670px) {
+ .day-pulse {grid-template-columns:32% minmax(0,1fr);gap:0 5%;padding:17px 5%;border-radius:23px}
+ .day-pulse .pulse-art {grid-row:1/4;width:100%;max-width:142px}
+ .day-pulse>div:not(.pulse-art) {display:flex;justify-content:space-between;gap:4px;align-items:center;min-height:42px;flex-wrap:wrap}
+ .day-pulse>div:not(.pulse-art)>span {font-size:13px;gap:6px}
+ .day-pulse strong {font-size:18px;margin:0}.day-pulse small {font-size:14px}
+ .day-pulse .nav-icon {width:14px;height:14px}
+ .training-overview {padding:22px;gap:10px}
+ .training-overview>div {width:100%;grid-template-columns:24px 1fr auto}
+ .training-overview strong {grid-column:3;font-size:22px}
+}
+@media(max-width:410px) {
+ .day-pulse {grid-template-columns:27% minmax(0,1fr);gap:0 4%;padding:13px 4%}
+ .day-pulse>div:not(.pulse-art)>span {font-size:12px}
+ .day-pulse strong {font-size:16px}.day-pulse small {font-size:13px}
+}
+/* Focus, daily checklists and reviews */
+html[data-theme] .card.timer {
+ background:radial-gradient(ellipse at 50% 47%,color-mix(in srgb,var(--purple) 12%,transparent),transparent 68%),var(--surface);
+ border:1px solid color-mix(in srgb,var(--purple) 32%,var(--panel-rim));
+}
+.timer .timerdisplay,.countdown-clock {color:var(--ink);font-weight:500;letter-spacing:-.06em;text-shadow:0 0 22px #a378ff2b}
+html[data-theme] .timer .time-mode-switch {width:100%}
+html[data-theme] .time-mode-switch button {flex:1;padding-inline:4px;font-size:clamp(12px,1.05vw,14px)}
+html[data-theme] .timer>.tiny {color:var(--muted);background:transparent;border-color:transparent;width:100%;margin-top:6px!important;min-height:36px}
+html[data-theme] .timer>.tiny:hover {background:var(--surface-subtle);color:var(--ink)}
+html[data-theme] .today-habit .habit-start {background:var(--accent-soft);border:0;color:var(--purple);border-radius:14px}
+html[data-theme] .today-habit .check {border-radius:14px;background:var(--surface-subtle);color:var(--muted);border:1px solid var(--line)}
+html[data-theme] .today-habit .check.done {background:var(--ok-soft);color:var(--ok);border-color:transparent}
+html[data-theme] .rhythm-track {background:var(--surface-subtle);border:0;border-radius:14px}
+html[data-theme] .rhythm-track i,.progress i,.review-bar>i {background:linear-gradient(180deg,#c1acff,#9268f0)}
+html[data-theme] .today-habit .habit-actions {gap:7px}
+html[data-theme] .calendar .calday {border-radius:15px;background:var(--surface-subtle);border-color:transparent}
+html[data-theme] .calendar .calday.today {background:var(--accent-soft);border-color:var(--purple)}
+html[data-theme] .calendar .calday:hover {border-color:var(--purple)}
+html[data-theme] .calendar .event {border-radius:7px}
+html[data-theme] .habitgrid .cell.done {box-shadow:inset 0 1px 2px #fff6,0 0 7px #34ba8821}
+html[data-theme] .habitgrid .cell.planned {box-shadow:inset 0 1px 2px #fff5}
+html[data-theme] .mood-options label input:checked+span {background:var(--accent-soft);border-color:var(--purple)}
+html[data-theme] .diary-history-item.selected {border-color:var(--purple);background:var(--accent-soft)}
+html[data-theme] .diary-editor textarea {background:var(--field);border:1px solid var(--line);border-radius:18px}
+html[data-theme] :is(.eevee-response,.eevee-question,.eevee-welcome,.eevee-composer) {border-radius:20px}
+html[data-theme] .eevee-welcome {background:var(--accent-soft);border:0}
+html[data-theme] .eevee-suggestions button {background:var(--surface-subtle);border-color:var(--panel-rim);border-radius:20px}
+html[data-theme] .eevee-suggestions button:hover {background:var(--accent-soft)}
+html[data-theme] :is(.eevee-name,.eevee-response>strong) {color:var(--purple)}
+html[data-theme] .stats .stat:first-child {background:var(--inset);color:#fff}
+html[data-theme] .stats .stat:first-child .muted {color:#dfdbee}
+html[data-theme] .stats .stat:first-child strong {color:#f4f0ff}
+html[data-theme] .stats .stat:first-child.is-negative strong {color:#ffabb5}
+.stat strong {font-size:clamp(21px,2vw,30px);overflow-wrap:anywhere}
+html[data-theme] .stat-forecast strong {color:var(--purple)}
+html[data-theme] .stat-forecast.is-negative strong {color:var(--bad)}
+.money-state,.goal-status {display:inline-flex;align-items:center;gap:6px;border-radius:9px;font-size:13px;padding:5px 9px;background:var(--warn-soft);color:var(--warn);font-weight:500}
+.money-state .nav-icon,.goal-status .nav-icon {width:16px;height:16px}
+.money-state.settled,.goal-status-done {color:var(--ok);background:var(--ok-soft)}
+.money-state.late {color:var(--bad);background:var(--bad-soft)}
+.goal-status-active {color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+html[data-theme] #authgate {background-image:radial-gradient(ellipse at 50% 5%,color-mix(in srgb,var(--purple) 15%,transparent),transparent 66%)!important}
+#authgate .brand {display:flex;justify-content:center;padding:0;margin-bottom:24px;pointer-events:none}
+#authgate .authcard {border-radius:30px;box-shadow:0 22px 58px #0c052619}
+@media(max-width:520px) {
+ html[data-theme] .calendar .calday {border-radius:8px}
+ html[data-theme] .card .cardhead h2 {font-size:18px}
+ .day-pulse {margin-bottom:18px}
+}
+/* Keep the add action in the toolbar, clear of the last checklist row. */
+html[data-theme] .brand {align-items:center;line-height:1.15}
+html[data-theme] .brand .rabbit {display:flex;align-items:center;justify-content:center;line-height:0;width:30px;height:35px}
+html[data-theme] .brand .rabbit svg {width:100%;height:100%;display:block}
+html[data-theme] .empty-icon .nav-icon {width:26px;height:26px}
+html[data-theme] .eevee-welcome {padding:18px 20px}
+html[data-theme] .goal-info summary {width:fit-content;max-width:100%}
+html[data-theme] .stat,.stat .muted {min-width:0}
+html[data-theme] select {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23948ca5' stroke-width='1.7'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:32px}
+@media(min-width:851px){
+ html[data-theme] header .global-search-button {margin:0;background:var(--surface);border:1px solid var(--line)}
+ html[data-theme] header #date {margin:0}
+ header .theme-toggle {margin-left:0}
+}
+@media(max-width:850px){
+ html[data-theme] aside {grid-template-columns:minmax(0,1fr) repeat(3,40px);align-items:center}
+ html[data-theme] aside button.quick-add {position:static;display:flex;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:50%}
+ html[data-theme] aside button.quick-add b {display:none}
+ html[data-theme] aside .theme-toggle {margin:0}
+ html[data-theme] aside .brand {font-size:26px}
+ html[data-theme] aside .brand .rabbit {width:25px;height:30px}
+ html[data-theme] .pagehead>.controls button:not(.icon-button) {padding-inline:10px;letter-spacing:-.02em}
+}
+@media(max-width:370px){
+ html[data-theme] aside {padding-inline:12px;gap:5px}
+ html[data-theme] .pagehead>.controls button:not(.icon-button) {font-size:13px}
+}
+.training-overview h2:first-letter,.checkin-date p:first-letter {text-transform:uppercase}
+.checkin-date p {text-transform:none}
+html[data-theme] .goals-legacy .cardhead {flex-wrap:wrap}
+html[data-theme] .goals-legacy .cardhead .controls {max-width:100%}
+html[data-theme] .well-chart-scroll {border-radius:15px}
+html[data-theme] .mood-options label span {border-radius:17px}
+html[data-theme] .stats .card {margin-bottom:0}
+.stats {margin-bottom:24px}
+@media(max-width:370px) {
+ html[data-theme] .goals-page .goals-pagehead>button#annual-goal-new {padding-inline:11px;gap:4px}
+ #authgate {padding:14px}
+ #authgate .authcard {padding:24px 17px}
+}

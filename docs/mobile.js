@@ -8,7 +8,7 @@
   const layout=document.querySelector('.layout'),timer=layout?.querySelector('.timer'),column=layout?.firstElementChild,right=layout?.querySelector('.rightcol');
   if(timer&&column&&right){if(phone.matches){column.insertBefore(timer,column.children[1]||null)}else{right.insertBefore(timer,right.children[1]||null)}}
   if(!document.querySelector('.quick-add')){const add=document.createElement('button');add.className='quick-add';add.type='button';add.setAttribute('aria-label','Adicionar registro');add.innerHTML='<span aria-hidden="true">＋</span><b>Adicionar</b>';add.onclick=quickAdd;document.body.append(add);}
-  const add=document.querySelector('.quick-add'),nav=document.querySelector('aside nav');if(add&&nav){if(phone.matches){if(add.parentElement!==document.body)document.body.append(add)}else if(add.nextElementSibling!==nav)nav.before(add)}
+  const add=document.querySelector('.quick-add'),nav=document.querySelector('aside nav');if(add&&nav){if(phone.matches){const before=document.querySelector('aside .theme-toggle')||toggle;if(add.nextElementSibling!==before)before.before(add)}else if(add.nextElementSibling!==nav)nav.before(add)}
   const current=location.hash.slice(1)||'inicio';
   bottom.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+current;a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   bottom.querySelector('button').classList.toggle('active',!items.some(i=>i[0]===current));

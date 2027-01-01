@@ -2,21 +2,23 @@
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/dm-sans-500.ttf") format("truetype")}
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/dm-sans-600.ttf") format("truetype")}
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/dm-sans-700.ttf") format("truetype")}
-/* Habbit — purple identity, quiet accents and a consistent component system. */
+/* Lavender surfaces and semantic colors */
 :root,html[data-theme="light"]{
- --bg:#f7f5fa;--surface:#fdfcfe;--surface-raised:#fff;--surface-subtle:#eeecf4;
- --ink:#2d2938;--muted:#716b80;--line:#e0dce9;--purple:#71509f;--accent-soft:#eee7fa;
- --ok:#527d60;--ok-soft:#e3ece2;--warn:#a47344;--warn-soft:#f1e8da;--bad:#a85c58;--bad-soft:#f5e5e2;
- --orange:#e3bd8d;--green:#9ebba0;--blue:#728ca2;--rose:#ad8f8a;--lilac:#9992ad;
- --field:#f5f2f9;--sidebar:#eeeaf5;--shadow:0 12px 30px #30263807;--focus:#8562cc;
+ --bg:#f4f3f8;--surface:#fff;--surface-raised:#fff;--surface-subtle:#f4f2f9;
+ --ink:#201e29;--muted:#635f72;--line:#e1deeb;--purple:#6940d1;--accent-soft:#eee8ff;
+ --ok:#0c734e;--ok-soft:#def6ed;--warn:#8d5208;--warn-soft:#fff1de;--bad:#ae3548;--bad-soft:#ffe8ea;
+ --orange:#ffc88e;--green:#69e6b8;--blue:#185fa8;--rose:#a93654;--lilac:#8665ce;
+ --field:#f8f7fc;--sidebar:#fcfbff;--shadow:0 12px 32px #2418420a;--focus:#7040dc;
+ --panel-rim:#2417440b;--raised:linear-gradient(165deg,#48474f,#1c1b20 58%,#101014);
  --font-ui:"DM Sans","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
 }
 html[data-theme="dark"]{
- --bg:#24232c;--surface:#2c2b36;--surface-raised:#35333f;--surface-subtle:#282731;
- --ink:#f1edf8;--muted:#bdb6ca;--line:#494451;--purple:#bea7ef;--accent-soft:#40344f;
- --ok:#a9c1a4;--ok-soft:#303d34;--warn:#d4b18a;--warn-soft:#433b31;--bad:#d59f97;--bad-soft:#483633;
- --orange:#d4b18a;--green:#a9c1a4;--blue:#a0b2c3;--rose:#c2a4a0;--lilac:#b6aec9;
- --field:#282731;--sidebar:#25232e;--shadow:0 12px 32px #100c1812;--focus:#c5b1f3;
+ --bg:#101014;--surface:#1a1a21;--surface-raised:#282730;--surface-subtle:#22222b;
+ --ink:#f5f2ff;--muted:#b4b1c5;--line:#34333e;--purple:#bca6ff;--accent-soft:#332a4b;
+ --ok:#6ae4b0;--ok-soft:#17372f;--warn:#ffc076;--warn-soft:#372a20;--bad:#ff978f;--bad-soft:#40232b;
+ --orange:#ffb178;--green:#58e9bc;--blue:#83c4ff;--rose:#ffa1b3;--lilac:#c4aaff;
+ --field:#131319;--sidebar:#16161c;--shadow:0 8px 24px #0001;--focus:#c8adff;
+ --panel-rim:#ffffff0d;--raised:linear-gradient(168deg,#46454f,#31303b 46%,#25252e);
 }
 html{scroll-behavior:smooth;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
 body{font-family:var(--font-ui);font-size:16px;line-height:1.5;background:var(--bg);color:var(--ink);letter-spacing:0;-webkit-font-smoothing:antialiased}
@@ -222,7 +224,8 @@ button{border-radius:10px;min-height:44px}.primary{font-weight:600}
 .dashboard-summary>div:last-child,html[data-theme="dark"] .dashboard-summary>div:last-child{border-right:0}.dashboard-summary>div:first-child,html[data-theme="dark"] .dashboard-summary>div:first-child{padding-left:0}
 body.density-compact .today-habit{min-height:72px;padding-block:12px}body.density-compact .today-habit .habitbody small{font-size:.8125rem}
 @media(max-width:850px){.dashboard-summary p{display:none}.dashboard-summary span{min-height:38px}.dashboard-summary strong{margin-top:4px}.dashboard-summary{padding-bottom:18px}.today-habit .habitbody small{font-size:.8125rem}}
-#content h1[tabindex="-1"]:focus{outline:2px solid var(--focus);outline-offset:6px;border-radius:4px}
+/* Focus is programmatically moved to the page heading, never an input. */
+#content h1[tabindex="-1"]:focus{outline:none}
 .tasks-tabs button[aria-pressed="true"],html[data-theme="dark"] .tasks-tabs button[aria-pressed="true"]{background:var(--accent-soft);color:var(--purple);border-color:var(--purple)}
 .time-donut strong,.month-comparison strong{font-family:var(--font-ui);font-weight:600}.time-donut>div,html[data-theme="dark"] .time-donut>div{background:var(--surface)}
 .eevee-name>span{font-size:.8125rem;letter-spacing:0;text-transform:none;margin-top:4px}.eevee-help,.eevee-more{font-size:.875rem;margin-block:18px}.eevee-help summary,.eevee-more summary{min-height:40px;cursor:pointer;color:var(--muted);padding-block:10px}.eevee-help p{font-size:.875rem;line-height:1.65}.eevee-more[open] summary{margin-bottom:12px}.eevee-suggestions button{font-size:.875rem}.eevee-welcome{padding:16px 0}.eevee-composer{margin-top:20px}.eevee-voice-settings summary{min-height:44px;padding-block:12px}
