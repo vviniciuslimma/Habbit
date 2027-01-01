@@ -144,6 +144,47 @@ let browser;
  await page.getByRole('button',{name:'Nossas metas'}).click();
  assert.equal(await page.locator('#goal-month').count(),0);
  await page.getByRole('button',{name:'Minhas metas'}).click();
+ // Session-linked goals use workout dates, including pending local changes.
+ await page.locator('#month-prev').click();
+ gym.workout_habit='0';gym.workout_months=[4,2,...Array(10).fill(0)];
+ const runner=sample('Correr durante o ano','6 corridas por mês.',72,0);
+ runner.workout_habit='1';runner.workout_months=Array(12).fill(0);
+ goals.push(runner);
+ await page.evaluate(()=>habbitGoalsRefresh(true));
+ await page.getByRole('button',{name:'Editar Musculação',exact:true}).click();
+ for(const key of ['current','mode','status','unit'])assert(await page.locator(`#form [name="${key}"]`).isDisabled());
+ await page.getByRole('button',{name:'Fechar janela'}).click();
+ await page.evaluate(()=>{
+  db.sessions=[];
+  for(let i=0;i<6;i++)db.sessions.push({id:'fixture'+i,date:i<4?'2027-01-02':'2027-02-02',habit:'0',seconds:600});
+  window.habbitDocumentPending=()=>true;
+ });
+ await page.getByRole('button',{name:'Registrar treino de corrida',exact:true}).click();
+ await page.locator('#form [name="distance"]').fill('5');
+ await page.locator('#form [name="minutes"]').fill('30');
+ await page.locator('#form [type="submit"]').click();
+ await page.getByText('1 / 6',{exact:true}).waitFor({timeout:3000});
+ await page.getByRole('button',{name:'Registrar treino de musculação',exact:true}).click();
+ await page.getByRole('heading',{name:'Registrar musculação'}).waitFor({timeout:3000});
+ await page.locator('#form [name="minutes"]').fill('45');
+ await page.locator('#form [type="submit"]').click();
+ await page.getByText('5 / 5',{exact:true}).waitFor({timeout:3000});
+ assert.equal(await page.locator('.annual-goal').filter({hasText:'Musculação'}).getByRole('progressbar').getAttribute('aria-valuenow'),'7');
+ assert.equal(await page.evaluate(()=>db.sessions.length),8);
+ assert.equal(gym.details.current,6,'Manual update posted for linked goal');
+ await page.evaluate(()=>{db.sessions.push({...db.sessions.at(-1)});render()});
+ assert.equal(await page.locator('.pulse-amount').first().innerText(),'5 / 5');
+ await page.evaluate(()=>{db.sessions=db.sessions.slice(0,-2);render()});
+ assert.equal(await page.locator('.pulse-amount').first().innerText(),'4 / 5');
+ runner.workout_months[0]=1;runner.details.current=1;runner.revision++;
+ await page.evaluate(()=>{window.habbitDocumentPending=()=>false;habbitDocumentSynced()});
+ await page.getByText('1 de 72 unidades',{exact:true}).waitFor({timeout:3000});
+ await page.locator('#month-next').click();
+ assert.equal(await page.locator('.pulse-amount').first().innerText(),'2 / 5');
+ await page.getByRole('button',{name:'Nossas metas'}).click();
+ assert.equal(await page.locator('.goal-identity').filter({hasText:'Automática por treino'}).count(),0);
+ await page.getByRole('button',{name:'Minhas metas'}).click();
+ console.log('PASS: workout shortcuts, annual/monthly pending counts, de-duplication, removal, sync refresh and manual-edit guard.');
  // All routes must remain usable with the toolbar on mobile, desktop and tablet.
  for(const width of [320,390,768,1024,1366]){
   await page.setViewportSize({width,height:850});

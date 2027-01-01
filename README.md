@@ -9,6 +9,12 @@ As metas anuais ficam nas tabelas `habbit.annual_goals` e `habbit.goal_history`,
 
 Antes de publicar esta versão, aplicar `supabase/migrations/20261230120000_habbit_annual_goals.sql` no projeto Treinago e gerar `docs/` com `node scripts/build-pages.mjs`. Os desafios anteriores permanecem em `Hábitos e desafios de leitura`, sem conversão ou exclusão. A hospedagem Worker anterior oferece um link para o login do GitHub Pages para acessar o recurso de contas compartilhadas.
 
+### Metas pessoais vinculadas a treinos
+
+A migração `20270101082427_habbit_workout_progress.sql` permite associar explicitamente uma meta pessoal numérica por atividade e ano. Os campos privados `workout_habit` (`0` para musculação, `1` para corrida) e `workout_months` (12 contagens em ordem) ficam fora do formulário e da gravação manual. O vínculo independe do título da meta. A migração não vincula contas por nome ou dados pessoais.
+
+Um salvamento autenticado com alteração das sessões recalcula os meses a partir da data do treino e dos identificadores das sessões. A atualização da meta e do histórico acontece na mesma transação do documento. O total anual para ao atingir a meta e os meses preservam as sessões excedentes. Marcar o hábito, iniciar o cronômetro ou criar a ficha não cria uma sessão. Os totais locais são provisórios até a sincronização. O teste `scripts/test-workout-goals.sql` usa contas temporárias e termina com `rollback`.
+
 O backup JSON existente continua cobrindo o documento pessoal (hábitos, diário, finanças e demais registros anteriores); não inclui as novas tabelas de metas ou seu histórico. Essa fronteira deve ser considerada em futuras melhorias de exportação.
 
 Validação: executar a migração e `scripts/test-annual-goals.sql` juntos dentro de `BEGIN`/`ROLLBACK`, em ambiente autorizado; o teste cria apenas contas temporárias e não deve ser executado sem rollback. Para a interface, instalar Playwright no ambiente de desenvolvimento e executar `node scripts/test-annual-goals-ui.cjs`. `CHROMIUM_PATH` permite selecionar um navegador instalado; `HABBIT_UI_ROOT=docs` testa os arquivos gerados para Pages. O teste de UI simula apenas o transporte; a autorização, a auditoria, os convites e os conflitos são verificados no PostgreSQL real pelo teste SQL.

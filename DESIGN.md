@@ -22,7 +22,7 @@ Ao trocar de página, o foco acompanha o título. Os controles mantêm contorno 
 
 O app usa os totais salvos. Na página de metas, o painel identifica descrições com doze linhas como “Janeiro: 8 treinos” ou uma frequência fixa como “2 livros por mês”. A soma deve corresponder ao alvo anual. Até três metas aparecem no painel, com prioridade para musculação, corrida e leitura. Sem divisão reconhecida, o resumo mostra as metas concluídas do ano.
 
-O avanço mensal soma a variação líquida do histórico pela data de registro no fuso local. O atalho de adição abre uma confirmação do total anual. A página Treinos conta sessões de treino e distância registradas separadamente. Nenhuma sessão altera uma meta automaticamente.
+Para metas manuais, o avanço mensal soma a variação líquida do histórico pela data de registro no fuso local. Para metas pessoais vinculadas, o painel usa a data de cada sessão de musculação ou corrida. O botão de adição abre o registro de uma sessão. O valor atual e a situação dessas metas são automáticos. Corrigir ou excluir uma sessão recalcula os totais. A marcação diária do hábito sozinha não soma um treino.
 
 ## Verificação
 
