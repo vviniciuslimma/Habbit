@@ -11,7 +11,25 @@
  const progress=d=>d.mode==='steps'?{current:d.steps.filter(s=>s.done).length,target:d.steps.length}:{current:d.current,target:d.target};
  const percent=d=>{const p=progress(d);return p.target?Math.min(100,Math.round(p.current/p.target*100)):0;};
  const amount=d=>{const p=progress(d);return d.mode==='steps'?`${p.current} de ${p.target} etapas`:d.unit==='R$'?`${money(p.current)} de ${money(p.target)}`:`${number(p.current)} de ${number(p.target)}${d.unit?' '+d.unit:''}`;};
- const all=()=>state.goals.filter(g=>g.scope===scope);
+ const automatic=g=>g?.scope==='personal'&&['0','1'].includes(g.workout_habit)&&Array.isArray(g.workout_months);
+ const activity=g=>g.workout_habit==='0'?'musculação':'corrida';
+ // While offline or waiting for the debounced document write, project pending
+ // sessions on a copy. Only the server writes revisions and history.
+ function pendingWorkout(g){
+  if(!automatic(g)||!window.habbitDocumentPending?.())return g;
+  const counts=Array(12).fill(0),seen=new Set();
+  for(const session of db.sessions){
+   if(session.habit!==g.workout_habit||!(session.seconds>0)||!session.date?.startsWith(YEAR+'-'))continue;
+   const date=parse(session.date);
+   if(!Number.isFinite(+date)||iso(date)!==session.date||session.id&&seen.has(session.id))continue;
+   if(session.id)seen.add(session.id);
+   counts[date.getMonth()]++;
+  }
+  const current=Math.min(g.details.target,counts.reduce((a,b)=>a+b,0));
+  const status=current>=g.details.target?'done':current?'active':'planned';
+  return {...g,workout_months:counts,details:{...g.details,current,status}};
+ }
+ const all=()=>state.goals.filter(g=>g.scope===scope).map(pendingWorkout);
  const find=id=>state.goals.find(g=>g.id===id);
  const paths={active:'<circle cx="12" cy="12" r="9" stroke-width="2.5" stroke-dasharray="3.2 3.87"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',edit:'<path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-2 2 5 5"/>',history:'<path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7m2-4v5l3 2"/>',trash:'<path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/>',arrowRight:'<path d="M5 12h14m-6-6 6 6-6 6"/>'};
  const icon=id=>paths[id]?`<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id]}</svg>`:uiIcon(id);
@@ -32,8 +50,8 @@
  function featured(){
   const priorities=['dumbbell','run','book'];
   return all().map(g=>{
-   const plan=monthlyPlan(g.details),key=habitIconKey({name:g.details.title}),rank=priorities.indexOf(key);
-   return {g,plan,key,rank:rank<0?3:rank};
+   const plan=monthlyPlan(g.details),key=automatic(g)?(g.workout_habit==='0'?'dumbbell':'run'):habitIconKey({name:g.details.title}),rank=priorities.indexOf(key);
+   return {g,plan,key,rank:automatic(g)?rank-3:rank<0?3:rank};
   }).filter(item=>item.plan).sort((a,b)=>a.rank-b.rank).slice(0,3);
  }
  // The immutable event time is the only date available for a progress change.
@@ -50,7 +68,7 @@
   const node=document.querySelector('#goal-month');
   if(!node||document.body.classList.contains('auth-locked'))return;
   for(const {g} of featured()){
-   if(totals.get(g.id)?.revision===g.revision)continue;
+   if(automatic(g)||totals.get(g.id)?.revision===g.revision)continue;
    const entry={revision:g.revision};
    totals.set(g.id,entry);
    if(g.revision===1&&g.details.current===0){entry.values=months.map(()=>0);continue;}
@@ -76,21 +94,21 @@
   const items=featured(),ratios=[],labels={dumbbell:'Musculação',run:'Corrida',book:'Leitura'};
   const rows=items.map(({g,key,plan},i)=>{
    const d=g.details,goal=plan[selectedMonth],record=totals.get(g.id);
-   const value=g.revision===1&&d.current===0?0:record?.revision===g.revision?record.values?.[selectedMonth]:null;
+   const value=automatic(g)?g.workout_months[selectedMonth]:g.revision===1&&d.current===0?0:record?.revision===g.revision?record.values?.[selectedMonth]:null;
    ratios.push(goal&&value!=null?value/goal:0);
    const canAdd=now().getFullYear()===YEAR&&selectedMonth===now().getMonth()&&d.current<d.target;
    const text=d.unit==='R$'?money:number;
    return `<div class="pulse-row"><i class="pulse-dot"></i>
     <span title="${esc(d.title)}">${esc(labels[key]||d.title)}</span>
     <span class="pulse-amount"><b>${value!=null?text(value):record?.failed?'—':'…'}</b> / ${text(goal)}</span>
-    ${canAdd?`<button id="add-${g.id}" aria-label="Registrar avanço em ${esc(d.title)}" onclick="habbitGoalProgress('${g.id}',true)">${icon('plus')}</button>`:''}
+    ${canAdd?`<button id="add-${g.id}" aria-label="${automatic(g)?`Registrar treino de ${activity(g)}`:`Registrar avanço em ${esc(d.title)}`}" onclick="habbitGoalProgress('${g.id}',true)">${icon('plus')}</button>`:''}
     </div>`;
   }).join('');
   return `<section class="goal-pulse dark-panel">${progressRings('goals',ratios)}
    <div class="pulse-data"><div class="pulse-head"><h2 aria-live="polite">Ritmo de ${months[selectedMonth]}</h2>
    <button id="month-prev" aria-label="Mês anterior" onclick="habbitGoalMonth(-1)" ${selectedMonth===0?'disabled':''}>${icon('arrowRight')}</button>
    <button id="month-next" aria-label="Próximo mês" onclick="habbitGoalMonth(1)" ${selectedMonth===11?'disabled':''}>${icon('arrowRight')}</button></div>
-   <div>${rows}</div><small>Avanços pela data de registro${items.some(({g})=>totals.get(g.id)?.failed)?' · Histórico indisponível para alguns valores':''}</small></div></section>`;
+   <div>${rows}</div><small>${items.some(({g})=>automatic(g))?'Treinos pela data da sessão · Demais metas pela data de registro':'Avanços pela data de registro'}${items.some(({g})=>totals.get(g.id)?.failed)?' · Histórico indisponível para alguns valores':''}</small></div></section>`;
  }
  function overview(){
   const goals=all();
@@ -102,14 +120,14 @@
  function goalCard(g){
   const d=g.details,p=progress(d),pct=percent(d),next=d.mode==='steps'?d.steps.find(s=>!s.done)?.title:null;
   const late=d.status!=='done'&&d.due_date&&d.due_date<today();
-  const key=habitIconKey({name:d.title}),fallback={'Finanças':'wallet','Saúde':'heart','Carreira':'study','Relacionamento':'heart','Estudos':'book'};
+  const key=automatic(g)?(g.workout_habit==='0'?'dumbbell':'run'):habitIconKey({name:d.title}),fallback={'Finanças':'wallet','Saúde':'heart','Carreira':'study','Relacionamento':'heart','Estudos':'book'};
   return `<article class="annual-goal annual-goal-${d.status}">
    <div class="goal-identity"><span class="goal-tile">${icon(key==='habit'?fallback[d.category]||'target':key)}</span>
-   <div><h2><button class="goal-title" onclick="habbitGoalProgress('${g.id}')">${esc(d.title)}</button></h2><span>${esc(d.category)}</span>${scope==='shared'?`<p class="goal-last-update">Atualizada por <b>${esc(g.updated_by_name)}</b></p>`:''}</div></div>
+   <div><h2><button class="goal-title" onclick="habbitGoalProgress('${g.id}')">${esc(d.title)}</button></h2><span>${esc(d.category)}${automatic(g)?' · Automática por treino':''}</span>${scope==='shared'?`<p class="goal-last-update">Atualizada por <b>${esc(g.updated_by_name)}</b></p>`:''}</div></div>
    <span class="goal-status goal-status-${d.status}">${icon(d.status==='done'?'habit':d.status==='active'?'active':'clock')}${statusLabels[d.status]}</span>
    <div class="goal-meter"><div class="goal-progress-label"><span>${esc(amount(d))}</span><strong>${pct}%</strong></div>
     <div class="goal-track" role="progressbar" aria-label="Progresso de ${esc(d.title)}" aria-valuemin="0" aria-valuemax="${p.target}" aria-valuenow="${p.current}" aria-valuetext="${esc(amount(d))}"><span style="width:${pct}%"></span></div></div>
-   <div class="goal-card-actions"><button class="goal-icon-action" title="Atualizar progresso" onclick="habbitGoalProgress('${g.id}')" aria-label="Atualizar progresso de ${esc(d.title)}">${icon(d.mode==='steps'?'checkin':'plus')}</button><button class="goal-icon-action" onclick="habbitGoalForm('${g.id}')" aria-label="Editar ${esc(d.title)}" title="Editar meta">${icon('edit')}</button><button class="goal-icon-action" onclick="habbitGoalHistory('${g.id}')" aria-label="Histórico de ${esc(d.title)}" title="Ver histórico">${icon('history')}</button></div>
+   <div class="goal-card-actions"><button class="goal-icon-action" title="${automatic(g)?'Registrar treino':'Atualizar progresso'}" onclick="habbitGoalProgress('${g.id}')" aria-label="${automatic(g)?'Registrar treino para':'Atualizar progresso de'} ${esc(d.title)}">${icon(d.mode==='steps'?'checkin':'plus')}</button><button class="goal-icon-action" onclick="habbitGoalForm('${g.id}')" aria-label="Editar ${esc(d.title)}" title="Editar meta">${icon('edit')}</button><button class="goal-icon-action" onclick="habbitGoalHistory('${g.id}')" aria-label="Histórico de ${esc(d.title)}" title="Ver histórico">${icon('history')}</button></div>
    <details class="goal-info"><summary>Detalhes${late?' · Prazo vencido':''}${next?' · '+esc(next):''}</summary>
    ${d.notes?`<p class="goal-notes">${esc(d.notes)}</p>`:''}
    <div class="goal-deadline ${late?'goal-overdue':''}">${icon('calendar')}<span>${late?'Prazo passou em ':''}${date(d.due_date)}</span></div>
@@ -137,6 +155,11 @@
  window.habbitGoalsPage=()=>`<div class="goals-page"><div class="pagehead goals-pagehead"><div><h1>Metas 2027</h1></div><button id="annual-goal-new" class="primary" onclick="habbitGoalForm()" ${!loaded||(scope==='shared'&&!state.space)?'disabled':''}>${icon('plus')}Nova meta</button></div><section id="annual-goals-body" aria-label="Metas do ano">${body()}</section><details class="goals-legacy"><summary>Hábitos e desafios de leitura</summary><div>${challenges()}</div></details></div>`;
  window.habbitGoalsMounted=()=>{if(page==='desafios'){if(loaded)readMonths();void refresh();}};
  window.habbitGoalsRefresh=refresh;
+ window.habbitDocumentSynced=()=>{
+  if(!loaded)return;
+  lastLoad=0;
+  if(page==='desafios')void refresh(true);
+ };
  window.habbitGoalsScope=value=>{scope=value;statusFilter='all';categoryFilter='all';paint();};
  window.habbitGoalsFilter=(key,value)=>{if(key==='status')statusFilter=value;else categoryFilter=value;paint();};
  window.habbitGoalsClearFilters=()=>{statusFilter='all';categoryFilter='all';paint();};
@@ -167,19 +190,40 @@
   if(!loaded)return toast('Aguarde o carregamento das metas.');
   if(!g&&scope==='shared'&&!state.space)return window.habbitGoalsAccept();
   const d=g?clone(g.details):{title:'',category:'Vida pessoal',mode:'number',current:0,status:'planned'},chosenScope=g?.scope||scope,createId=g?null:uid();
-  const hint=chosenScope==='shared'?`Visível para você e ${esc(state.space?.partner_name||'sua pessoa vinculada')}. Os dois podem editar.`:'Visível apenas para você.';
+  const hint=automatic(g)?`O progresso vem das sessões de ${activity(g)}. Cada sessão conta no mês em que foi realizada.`:chosenScope==='shared'?`Visível para você e ${esc(state.space?.partner_name||'sua pessoa vinculada')}. Os dois podem editar.`:'Visível apenas para você.';
   showDialog(g?'Editar meta':'Nova meta de 2027',`<p class="goal-form-hint">${icon(chosenScope==='shared'?'users':'user')}${hint}</p>`+
    input('title','Título da meta','text',d.title,'required maxlength="160" placeholder="O que você quer conquistar?"')+
    `<div class="goal-form-columns"><label class="field">Categoria<select name="category">${categories.map(c=>`<option ${d.category===c?'selected':''}>${c}</option>`).join('')}</select></label>${input('due_date','Prazo (opcional)','date',d.due_date||'','min="2027-01-01" max="2027-12-31"')}</div>`+
    `<label class="field">Descrição (opcional)<textarea name="notes" maxlength="2000" rows="3">${esc(d.notes||'')}</textarea></label><label class="field">Como acompanhar<select name="mode" onchange="habbitGoalChangeMode()"><option value="number" ${d.mode==='number'?'selected':''}>Por quantidade ou valor</option><option value="steps" ${d.mode==='steps'?'selected':''}>Por etapas</option></select></label><div id="goal-mode-fields">${modeFields(d)}</div><label class="field">Situação<select name="status"><option value="planned" ${d.status==='planned'?'selected':''}>Planejada</option><option value="active" ${d.status!=='planned'?'selected':''}>Em andamento</option></select></label><p class="sub">Ao atingir 100%, a meta fica concluída automaticamente.</p>`,async form=>{
     const f=Object.fromEntries(new FormData(form));let details={title:f.title.trim(),category:f.category,due_date:f.due_date||null,notes:f.notes.trim(),mode:f.mode,status:f.status};
-    if(f.mode==='number'){details={...details,target:Number(f.target),current:Number(f.current),unit:f.unit.trim()};if(!Number.isFinite(details.target)||!Number.isFinite(details.current)||details.target<=0||details.current<0||details.current>details.target)throw Error('O valor atual deve ficar entre zero e o valor da meta.');}
+    if(automatic(g)){
+     const target=Number(f.target),current=Math.min(target,g.workout_months.reduce((a,b)=>a+b,0));
+     if(!Number.isInteger(target)||target<1)throw Error('Use uma quantidade inteira de treinos.');
+     details={...details,mode:'number',unit:d.unit,target,current,status:current?'active':'planned'};
+     if(monthlyPlan(d)&&!monthlyPlan(details))throw Error('Confira se os 12 valores mensais na descrição somam a meta anual.');
+    }
+    else if(f.mode==='number'){details={...details,target:Number(f.target),current:Number(f.current),unit:f.unit.trim()};if(!Number.isFinite(details.target)||!Number.isFinite(details.current)||details.target<=0||details.current<0||details.current>details.target)throw Error('O valor atual deve ficar entre zero e o valor da meta.');}
     else details.steps=[...form.querySelectorAll('.goal-step-row')].map(row=>({id:row.dataset.stepId,title:row.querySelector('input').value.trim(),done:row.dataset.done==='true'}));
     await saveGoal(g,details,chosenScope,createId);
    });
+  if(automatic(g)){
+   const controls=document.querySelector('#form').elements;
+   for(const key of ['current','mode','status','unit'])controls[key].disabled=true;
+   controls.target.step='1';
+  }
  };
  window.habbitGoalProgress=(id,increment=false)=>{
-  const g=find(id);if(!g)return;const d=clone(g.details);
+  const g=find(id);if(!g)return;
+  if(automatic(g)){
+   if(g.workout_habit==='1')runForm();
+   else modalForm('Registrar musculação',
+     field('date','Data','date',today(),`required max="${today()}"`)+
+     field('minutes','Duração em minutos','number','','min="1" step="0.1" required')+
+     field('notes','Observações')+'<p class="sub">O treino será salvo no histórico e contará nas metas do mês e do ano.</p>',
+     f=>addSession('0',f.date,+f.minutes*60,{notes:f.notes}));
+   return;
+  }
+  const d=clone(g.details);
   const html=d.mode==='steps'?`<div class="goal-progress-checklist">${d.steps.map(s=>`<label><input type="checkbox" name="goal-step" value="${s.id}" ${s.done?'checked':''}><span>${esc(s.title)}</span></label>`).join('')}</div>`:input('current',increment?'Novo total anual':'Valor atual','number',increment&&d.unit!=='R$'?Math.min(d.target,d.current+1):d.current,`required min="0" max="${d.target}" step="any"`)+`<p class="sub">Meta: ${esc(d.unit==='R$'?money(d.target):number(d.target)+(d.unit?' '+d.unit:''))}</p>`;
   showDialog('Atualizar progresso',`<h3 class="goal-dialog-title">${esc(d.title)}</h3>${increment?`<p class="sub">Total anterior no ano · ${esc(amount(d))}</p>`:''}${html}<p class="sub">${g.scope==='shared'?'Seu nome aparecerá no histórico desta atualização.':'O avanço fica salvo no histórico da meta.'}</p>`,async form=>{
    if(d.mode==='steps'){const done=new Set(new FormData(form).getAll('goal-step'));d.steps=d.steps.map(s=>({...s,done:done.has(s.id)}));}
@@ -189,6 +233,12 @@
  };
  function changes(entry){const before=entry.before_details,after=entry.after_details;if(!before)return `<p>Meta criada: ${esc(after.title)}</p>`;let rows=[];
   for(const [key,label] of [['title','Título'],['category','Categoria'],['notes','Descrição'],['due_date','Prazo'],['unit','Unidade'],['target','Meta'],['mode','Acompanhamento']])if(JSON.stringify(before[key])!==JSON.stringify(after[key])){const value=(d)=>key==='due_date'?date(d[key]):key==='mode'?(d[key]==='steps'?'Por etapas':'Por quantidade ou valor'):d[key]||'Não informado';rows.push(`${label}: ${esc(value(before))} → ${esc(value(after))}`);}
+  if(after.workout_habit==='0'||after.workout_habit==='1')rows.push('Acompanhamento automático por sessões de '+(after.workout_habit==='0'?'musculação':'corrida')+'.');
+  if(Array.isArray(after.workout_months)&&Array.isArray(before.workout_months)){
+   after.workout_months.forEach((v,i)=>{
+    if(v!==before.workout_months[i])rows.push(`${months[i]} · ${number(before.workout_months[i])} → ${number(v)}`);
+   });
+  }
   if(before.mode===after.mode&&before.mode==='number'&&before.current!==after.current)rows.push(`Progresso: ${esc(amount(before))} → ${esc(amount(after))}`);
   if(after.mode==='steps')for(const step of after.steps){const old=before.steps?.find(s=>s.id===step.id);if(!old)rows.push(`Etapa adicionada: ${esc(step.title)}`);else{if(old.title!==step.title)rows.push(`Etapa: ${esc(old.title)} → ${esc(step.title)}`);if(old.done!==step.done)rows.push(`${step.done?'Concluiu':'Reabriu'} a etapa: ${esc(step.title)}`);}}
   if(before.mode==='steps')for(const step of before.steps){if(!after.steps?.some(s=>s.id===step.id))rows.push(`Etapa removida: ${esc(step.title)}`);}
